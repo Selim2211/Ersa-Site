@@ -332,6 +332,15 @@
     var unit = Math.min(halfW, halfH);       // ölçek referansı (küçük kenar)
     var reach = Math.max(halfW, halfH);      // nabız/parlama yarıçapı referansı
 
+    /* Paylaşılan uniform'lar burada kurulur: hem yaprak damarları hem ağ
+       düğüm/bağlantıları aynı nesneleri okur — nabız, giriş ve scroll tek
+       yerden sürülür. Salınım, parlama ve dalga kalınlığı sabit sahne birimi
+       yerine görünür alan ölçüsüne bağlanır. */
+    var uniforms = heroUniforms(THREE, renderer.getPixelRatio());
+    uniforms.uDrift.value = Math.max(0.45, unit / 5.8);
+    uniforms.uGlowR.value = reach * 0.42;
+    uniforms.uWaveW.value = reach * 0.19;
+
     /* Ortam yansıması: 16x128 bir canvas'tan krem→altın→yeşil dikey gradyan
        üretilip küp haritaya çevriliyor. Harici dosya yok, bir kez üretilir.
        Küreler bu olmadan düz plastik görünüyordu. */
@@ -355,26 +364,167 @@
       return rt.texture;
     })();
 
-    /* Arka plan organik formları: ağ steril bir teknoloji grafiğine dönmesin
-       diye iki damla korunuyor, derine itiliyor. */
-    var blobDefs = [
-      { color: 0x2e4b38, nx: -0.80, ny:  0.42, z: -7, s: 0.40, squash: [1, 1.35, 0.8], rough: 0.5 },
-      { color: 0xdca47c, nx:  0.82, ny: -0.48, z: -8, s: 0.34, squash: [1.2, 0.9, 1],  rough: 0.55 }
+    /* ----- YAPRAKLAR -----
+       Bir yaprağın damar yapısı zaten bir ağdır; bu yüzden hero'nun "büyüyen
+       bağlantı ağı" fikriyle aynı dili konuşuyor. Damarlar sahnedeki nabız
+       dalgasını da alır (dünya koordinatı üzerinden), böylece yapraklar ayrı
+       bir dekor değil aynı organizmanın parçası gibi okunur.
+
+       Yaprak yerel koordinatta taban (0,0) → uç (0, len) yönünde uzanır. */
+
+    // Yaklaşık yarı genişlik: damarların kontura taşmaması için
+    function leafHalfWidth(t, wid) {
+      return wid * Math.pow(Math.sin(Math.PI * Math.min(Math.max(t, 0), 1)), 0.8);
+    }
+
+    function buildLeafGeometry(len, wid, tipBias, segments) {
+      var s = new THREE.Shape();
+      s.moveTo(0, 0);
+      s.bezierCurveTo(wid * 0.58, len * 0.16, wid * 0.98, len * 0.56, tipBias * wid * 0.14, len);
+      s.bezierCurveTo(-wid * 0.98, len * 0.56, -wid * 0.58, len * 0.16, 0, 0);
+
+      var geo = new THREE.ShapeGeometry(s, segments);
+
+      /* Düz bir düzlem cansız duruyor: orta damardan uzaklaştıkça yaprak
+         hafifçe kıvrılır, uca doğru da aşağı sarkar. Bir kerelik CPU işi. */
+      var pos = geo.attributes.position;
+      for (var i = 0; i < pos.count; i++) {
+        var vx = pos.getX(i), vy = pos.getY(i);
+        var curl = -Math.pow(vx / wid, 2) * len * 0.16;
+        var droop = -Math.pow(Math.max(vy, 0) / len, 2) * len * 0.10;
+        pos.setZ(i, curl + droop);
+      }
+      geo.computeVertexNormals();
+      return geo;
+    }
+
+    /* Damarlar: orta damar + ondan çıkan yan damar çiftleri. aSpan = tabandan
+       uca 0..1; giriş animasyonu bu eksende açılır. */
+    function buildVeinGeometry(len, wid, pairs, samples) {
+      var verts = [], spans = [];
+      function seg(x1, y1, x2, y2) {
+        verts.push(x1, y1, 0, x2, y2, 0);
+        spans.push(Math.min(y1 / len, 1), Math.min(y2 / len, 1));
+      }
+
+      // Orta damar
+      var midN = samples * 2;
+      for (var m = 0; m < midN; m++) {
+        var t1 = m / midN, t2 = (m + 1) / midN;
+        seg(0, t1 * len, 0, t2 * len);
+      }
+
+      // Yan damarlar — uca yaklaştıkça kısalır, açıları daralır
+      for (var p = 0; p < pairs; p++) {
+        var t = 0.12 + (p / (pairs - 1)) * 0.74;
+        var reachW = leafHalfWidth(t, wid) * 0.82;
+        var rise = len * (0.16 - t * 0.07);
+        for (var side = -1; side <= 1; side += 2) {
+          var px = 0, py = t * len;
+          for (var k = 1; k <= samples; k++) {
+            var u = k / samples;
+            // Kuadratik: tabanda dik çıkar, uca doğru kontura paralel yatar
+            var nx2 = side * reachW * u;
+            var ny2 = t * len + rise * (2 * u - u * u);
+            seg(px, py, nx2, ny2);
+            px = nx2; py = ny2;
+          }
+        }
+      }
+
+      var g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(verts), 3));
+      g.setAttribute('aSpan', new THREE.BufferAttribute(new Float32Array(spans), 1));
+      return g;
+    }
+
+    var veinMat = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: [
+        'attribute float aSpan;',
+        'uniform float uReveal;',
+        'uniform float uPulse;',
+        'uniform float uWaveW;',
+        'varying float vGlow;',
+        'varying float vOpen;',
+        'void main() {',
+        // Nabız dünya koordinatında ölçülür — dalga yapraktan da geçsin
+        '  vec4 wp = modelMatrix * vec4(position, 1.0);',
+        '  float d = length(wp.xy);',
+        '  float wave = 1.0 - smoothstep(0.0, uWaveW * 1.4, abs(d - uPulse));',
+        '  vGlow = clamp(wave, 0.0, 1.0);',
+        // Giriş: tabandan uca doğru açılır, ağın halkalarıyla eşzamanlı
+        '  float open = clamp((uReveal + 0.33) / 3.2, 0.0, 1.0);',
+        '  vOpen = 1.0 - smoothstep(open - 0.06, open + 0.02, aSpan);',
+        '  gl_Position = projectionMatrix * viewMatrix * wp;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'precision mediump float;',
+        'uniform float uFade;',
+        'varying float vGlow;',
+        'varying float vOpen;',
+        'void main() {',
+        '  vec3 idle = vec3(0.702, 0.553, 0.325);',
+        '  vec3 hot  = vec3(0.400, 0.290, 0.110);',
+        '  vec3 col = mix(idle, hot, vGlow);',
+        '  gl_FragColor = vec4(col, (0.30 + vGlow * 0.38) * vOpen * uFade);',
+        '}'
+      ].join('\n')
+    });
+
+    /* Yerleşim yöne duyarlı. halfH kamera sabit olduğu için her ekranda aynı
+       (~5.8); değişen tek şey halfW. Bu yüzden boy/en halfH'e, yatay konum
+       halfW'ye bağlanır. Yapraklar kadrajın kenarından içeri girer — dikey
+       ekranda çapraz uzansalardı başlığın üstünden geçerlerdi. */
+    var portrait = halfW < halfH;
+    var leafDefs = [
+      { color: 0x2e4b38, z: -5.5, opacity: 0.52, tipBias:  0.35,
+        nx: portrait ? -0.99 : -0.86, ny: portrait ? -0.18 : 0.14,
+        len: portrait ? 0.78 : 1.22, wid: portrait ? 0.30 : 0.46,
+        tilt: portrait ? -0.16 : -0.55 },
+      { color: 0xc08a5e, z: -6.5, opacity: 0.46, tipBias: -0.30,
+        nx: portrait ? 1.00 : 0.88, ny: portrait ? 0.28 : -0.26,
+        len: portrait ? 0.66 : 1.04, wid: portrait ? 0.26 : 0.39,
+        tilt: portrait ? Math.PI + 0.12 : 2.69 }
     ];
-    var blobs = blobDefs.map(function (def) {
-      var mat = new THREE.MeshStandardMaterial({
-        color: def.color, roughness: def.rough, metalness: 0.22,
-        envMap: envMap, envMapIntensity: 0.85
-      });
-      var geo = new THREE.SphereGeometry(def.s * unit, isMobile ? 18 : 26, isMobile ? 14 : 20);
-      var mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(def.nx * halfW, def.ny * halfH, def.z);
-      mesh.userData.baseY = mesh.position.y;
-      mesh.userData.squash = def.squash;
-      mesh.userData.phase = Math.random() * Math.PI * 2;
-      mesh.scale.set(def.squash[0], def.squash[1], def.squash[2]);
-      group.add(mesh);
-      return mesh;
+
+    var leaves = leafDefs.map(function (def) {
+      var len = def.len * halfH, wid = def.wid * halfH;
+
+      var blade = new THREE.Mesh(
+        buildLeafGeometry(len, wid, def.tipBias, isMobile ? 14 : 24),
+        new THREE.MeshStandardMaterial({
+          color: def.color, roughness: 0.45, metalness: 0.18,
+          envMap: envMap, envMapIntensity: 0.9,
+          transparent: true, opacity: 0, side: THREE.DoubleSide,
+          depthWrite: false
+        })
+      );
+
+      var veins = new THREE.LineSegments(
+        buildVeinGeometry(len, wid, isMobile ? 7 : 9, isMobile ? 3 : 4),
+        veinMat
+      );
+
+      /* Yaprak kendi pivotunda döner (taban noktası), böylece rüzgâr salınımı
+         sapından sallanıyormuş gibi olur. */
+      var leaf = new THREE.Group();
+      leaf.add(blade);
+      leaf.add(veins);
+      leaf.position.set(def.nx * halfW, def.ny * halfH, def.z);
+      leaf.rotation.z = def.tilt;
+      leaf.userData = {
+        base: leaf.position.clone(),
+        tilt: def.tilt,
+        opacity: def.opacity,
+        phase: Math.random() * Math.PI * 2,
+        blade: blade
+      };
+      group.add(leaf);
+      return leaf;
     });
 
     /* ----- Düğüm yerleşimi -----
@@ -448,12 +598,6 @@
       nRing[i] = nd.ring;
       nSize[i] = nd.size;
     });
-
-    var uniforms = heroUniforms(THREE, renderer.getPixelRatio());
-    // Salınım, parlama ve dalga kalınlığı ekran ölçüsüyle orantılı olmalı
-    uniforms.uDrift.value = Math.max(0.45, unit / 5.8);
-    uniforms.uGlowR.value = reach * 0.42;
-    uniforms.uWaveW.value = reach * 0.19;
 
     var nodeGeo = new THREE.BufferGeometry();
     nodeGeo.setAttribute('position', new THREE.BufferAttribute(nPos, 3));
@@ -707,14 +851,18 @@
       uniforms.uMouse.value.set(ndcX * halfH * camera.aspect, ndcY * halfH);
       uniforms.uMouseOn.value = degraded ? 0 : (el > 1.6 ? 1 : 0);
 
-      // Damlalar: ağdan farklı ritimde nefes alır
-      blobs.forEach(function (blob, idx) {
-        var sq = blob.userData.squash;
-        var br = 1 + Math.sin(t * 0.28 + blob.userData.phase) * 0.06;
-        blob.position.y = blob.userData.baseY + Math.sin(t * 0.34 + blob.userData.phase) * 0.5;
-        blob.rotation.y = t * 0.1 * (idx % 2 === 0 ? 1 : -1);
-        blob.rotation.x = Math.sin(t * 0.18 + idx) * 0.14;
-        blob.scale.set(sq[0] * br, sq[1] * br, sq[2] * br);
+      /* Yapraklar: sapından sallanan rüzgâr salınımı + yavaş derinlik dönüşü.
+         Ağdan farklı periyotlar — sahne tek ritme kilitlenmesin. */
+      var leafOpen = Math.min(1, Math.max(0, (el - 0.1) / 1.2));
+      leaves.forEach(function (leaf, idx) {
+        var u = leaf.userData;
+        var dir = idx % 2 === 0 ? 1 : -1;
+        leaf.rotation.z = u.tilt + Math.sin(t * 0.7 + u.phase) * 0.05;
+        leaf.rotation.y = Math.sin(t * 0.45 + u.phase) * 0.22 * dir;
+        leaf.position.x = u.base.x * uniforms.uSpread.value;
+        leaf.position.y = u.base.y * uniforms.uSpread.value +
+                          Math.sin(t * 0.34 + u.phase) * unit * 0.05;
+        u.blade.material.opacity = u.opacity * leafOpen * uniforms.uFade.value;
       });
 
       if (ADAPTIVE && !degraded) {
