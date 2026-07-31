@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Esra Akıncı — Ersağ Çiğli Büro Müdürü | Doğal Ürünler & İş Fırsatı</title>
+  <meta name="description" content="Esra Akıncı, Ersağ Çiğli Büro Müdürü. Doğal içerikli ürünler ve network marketing iş fırsatı hakkında bilgi almak için iletişime geçin.">
+
+  <!-- Fonts: Fraunces (editoryal serif) + Figtree (okunabilir sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,300;1,9..144,400&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Esra Akıncı — Ersağ Çiğli Büro Müdürü">
+  <meta property="og:description" content="Doğal ürünlerle sağlığınıza, network marketing ile geleceğinize yatırım yapın.">
+  <meta property="og:type" content="website">
+</head>
+<body>
+
+  <!-- Tahıl dokusu (grain) katmanı -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- SVG sprite: WhatsApp glifi 3 yerde kullanılıyor (hero CTA, iletişim
+       kanalı, yüzen düğme). Tek tanım + <use> → path 3 kez tekrarlanmaz.
+       fill="currentColor" <use> üzerinden miras kalır, renklendirme bozulmaz. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="ico-wa" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.297-.497.1-.198.05-.371-.025-.52-.074-.149-.668-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </symbol>
+  </svg>
+
+  <!-- ============ HEADER ============ -->
+  <header class="site-header" id="top">
+    <div class="header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-name">Esra Akıncı</span>
+        <span class="brand-sub">Ersağ · Çiğli Büro Müdürü</span>
+      </a>
+      <nav class="main-nav" aria-label="Ana menü">
+        <a href="#hakkimda">Hakkımda</a>
+        <a href="#ersag">Ersağ</a>
+        <a href="#takviyeler">Ürünler</a>
+        <a href="#firsat">Fırsat</a>
+        <a href="#iletisim" class="nav-cta">İletişim</a>
+      </nav>
+      <button class="menu-toggle" aria-label="Menüyü aç" aria-expanded="false">
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobil menü -->
+  <div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+    <nav aria-label="Mobil menü">
+      <a href="#hakkimda">Hakkımda</a>
+      <a href="#ersag">Ersağ</a>
+      <a href="#takviyeler">Ürünler</a>
+      <a href="#firsat">Fırsat</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </div>
+
+  <main>
+
+    <!-- ============ 4.1 HERO ============ -->
+    <section class="hero">
+      <div class="hero-canvas-wrap" id="heroCanvasWrap" aria-hidden="true">
+        <!-- Three.js sahnesi buraya lazy-load edilir; yüklenmeden önce CSS gradient fallback görünür -->
+      </div>
+
+      <div class="hero-content">
+        <p class="hero-eyebrow reveal">Ersağ — Çiğli Büro Müdürü</p>
+        <h1 class="hero-title">
+          <span class="reveal d1">Esra</span>
+          <span class="reveal d2 hero-title-italic">Akıncı</span>
+        </h1>
+        <p class="hero-lede reveal d3">
+          Doğal ürünlerle <em>sağlığınıza</em>,<br>
+          network marketing ile <em>geleceğinize</em> yatırım yapın.
+        </p>
+        <div class="hero-actions reveal d4">
+          <a class="btn btn-primary" href="https://wa.me/905433743060" target="_blank" rel="noopener">
+            <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
+            WhatsApp'tan Ulaşın
+          </a>
+          <a class="btn btn-ghost" href="#hakkimda">Daha Fazla Bilgi Al</a>
+        </div>
+      </div>
+
+      <a href="#hakkimda" class="scroll-hint reveal d5" aria-label="Aşağı kaydır">
+        <span class="scroll-hint-text">Keşfet</span>
+        <span class="scroll-hint-line"></span>
+      </a>
+    </section>
+
+    <!-- İnce editoryal ayraç -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Doğal İçerik</span><i>·</i><span>Yerli Üretim</span><i>·</i><span>Esnek Çalışma</span><i>·</i><span>Ekip Desteği</span><i>·</i><span>Sürdürülebilir Gelişim</span><i>·</i>
+        <span>Doğal İçerik</span><i>·</i><span>Yerli Üretim</span><i>·</i><span>Esnek Çalışma</span><i>·</i><span>Ekip Desteği</span><i>·</i><span>Sürdürülebilir Gelişim</span><i>·</i>
+      </div>
+    </div>
+
+    <!-- ============ 4.2 HAKKIMDA / NEDEN BEN ============ -->
+    <section class="section about" id="hakkimda">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-no">01</span>
+          <h2 class="section-title">Merhaba, ben <em>Esra</em></h2>
+        </div>
+
+        <div class="about-grid">
+          <figure class="about-photo reveal">
+            <!-- {{TODO: Esra Akıncı'nın profesyonel portre fotoğrafını buraya ekleyin.
+                 Önerilen: 4:5 oran, min 800x1000px, WebP formatı, sıcak/doğal ışık.}} -->
+            <div class="photo-placeholder" role="img" aria-label="Esra Akıncı portre fotoğrafı için yer tutucu">
+              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
+                <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
+              </svg>
+              <span>Fotoğraf alanı<br><small>{{TODO: portre ekleyin}}</small></span>
+            </div>
+            <figcaption class="photo-caption">Esra Akıncı — Çiğli, İzmir</figcaption>
+          </figure>
+
+          <div class="about-body">
+            <p class="about-story reveal">
+              <!-- {{TODO: Aşağıdaki metni Esra Akıncı'nın gerçek, birinci ağızdan hikayesiyle değiştirin.
+                   Uydurma biyografik detay eklemeyin.}} -->
+              “{{TODO: Buraya Esra Akıncı'nın kendi cümleleriyle kısa hikayesi gelecek —
+              bu işe nasıl başladığı, onu ne motive ettiği ve ekibine nasıl destek olduğu.
+              2-3 samimi paragraf idealdir.}}”
+            </p>
+            <p class="about-note reveal">
+              Ersağ Çiğli ofisinde büro müdürü olarak hem ürün danışmanlığı yapıyor
+              hem de kendi işini kurmak isteyenlere yol arkadaşlığı ediyorum.
+              Sorularınız için bir mesaj kadar yakınım.
+            </p>
+
+            <div class="stat-cards">
+              <div class="stat-card reveal">
+                <span class="stat-value">{{TODO: X}} yıl</span>
+                <span class="stat-label">Ersağ deneyimi</span>
+              </div>
+              <div class="stat-card reveal d1">
+                <span class="stat-value">{{TODO: X}}+ kişi</span>
+                <span class="stat-label">Ekip büyüklüğü</span>
+              </div>
+              <div class="stat-card reveal d2">
+                <span class="stat-value">Çiğli</span>
+                <span class="stat-label">Büro Müdürü — İzmir</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4.3 ERSAĞ NEDİR ============ -->
+    <section class="section ersag" id="ersag">
+      <div class="container">
+        <div class="section-head light reveal">
+          <span class="section-no">02</span>
+          <h2 class="section-title">Neden <em>Ersağ?</em></h2>
+        </div>
+
+        <div class="ersag-intro reveal">
+          <p>
+            Ersağ, Denizli merkezli, yerli sermayeli bir doğrudan satış şirketi.
+            Gıda takviyelerinden kozmetiğe, temizlik ürünlerinden arı ürünlerine uzanan
+            geniş bir yelpazede, doğal ve bitkisel içeriği merkeze alan ürünler üretiyor.
+            Türkiye'de fosfatsız temizlik ürünleri üretiminin öncülerinden biri olarak,
+            hem eviniz hem de sağlığınız için daha doğal bir alternatif sunuyor.
+          </p>
+        </div>
+
+        <div class="category-grid">
+          <article class="category-card reveal">
+            <div class="category-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M24 42c8-4 14-11 14-20V12l-14-6-14 6v10c0 9 6 16 14 20z"/>
+                <path d="M24 16c-4 3-5 8 0 12 5-4 4-9 0-12z" fill="currentColor" stroke="none" opacity=".35"/>
+                <path d="M24 28v6"/>
+              </svg>
+            </div>
+            <h3>Gıda Takviyeleri</h3>
+            <p>Bitkisel içerikli, günlük yaşamı destekleyen takviye ürünleri.</p>
+          </article>
+
+          <article class="category-card reveal d1">
+            <div class="category-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M19 14h10v6c3 2 5 5 5 9a10 10 0 01-20 0c0-4 2-7 5-9v-6z"/>
+                <path d="M19 10h10"/><path d="M21 29a3 3 0 016 0" opacity=".5"/>
+              </svg>
+            </div>
+            <h3>Kozmetik & Kişisel Bakım</h3>
+            <p>Doğal kaynaklı içeriklerle cilt ve kişisel bakım serileri.</p>
+          </article>
+
+          <article class="category-card reveal d2">
+            <div class="category-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M16 20l-4 20a2 2 0 002 2h20a2 2 0 002-2l-4-20"/>
+                <path d="M18 20v-6a6 6 0 0112 0v6"/>
+                <path d="M20 30c2 2 6 2 8 0" opacity=".5"/>
+              </svg>
+            </div>
+            <h3>Temizlik Ürünleri</h3>
+            <p>Fosfatsız üretim yaklaşımıyla eviniz için daha doğal temizlik.</p>
+          </article>
+
+          <article class="category-card reveal d3">
+            <div class="category-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M24 8l6 4v8l-6 4-6-4v-8l6-4z"/>
+                <path d="M12 22l6 4v8l-6 4-6-4v-8l6-4z" opacity=".6"/>
+                <path d="M36 22l6 4v8l-6 4-6-4v-8l6-4z" opacity=".6"/>
+              </svg>
+            </div>
+            <h3>Arı Ürünleri & Yağlar</h3>
+            <p>Arı ürünleri ve soğuk sıkım sabit yağlarla doğadan gelen destek.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4.4 GIDA TAKVİYELERİ VİTRİNİ ============ -->
+    <section class="section vitrin" id="takviyeler">
+      <div class="vitrin-inner container">
+        <div class="vitrin-copy">
+          <div class="section-head reveal">
+            <span class="section-no">03</span>
+            <h2 class="section-title">Doğadan gelen <em>güç</em></h2>
+          </div>
+          <p class="reveal">
+            Ersağ gıda takviyeleri, bitkisel kaynaklardan gelen içerikleri modern üretim
+            standartlarıyla buluşturur. Günlük rutininizi desteklemek için tasarlanmış
+            geniş bir ürün ailesi — kapsülden şuruba, çaydan yağlara.
+          </p>
+          <ul class="vitrin-list">
+            <li class="reveal">Bitkisel kaynaklı içerik önceliği</li>
+            <li class="reveal d1">Yerli üretim, izlenebilir tedarik</li>
+            <li class="reveal d2">Geniş ürün yelpazesi ve düzenli yeni ürünler</li>
+          </ul>
+          <a class="btn btn-primary reveal d3" href="https://wa.me/905433743060" target="_blank" rel="noopener">Ürünler Hakkında Soru Sorun</a>
+
+          <p class="legal-note reveal d4">
+            Gıda takviyeleri ilaç değildir; hastalıkların önlenmesi veya tedavi edilmesi
+            amacıyla kullanılmaz. Tavsiye edilen günlük porsiyonu aşmayınız.
+          </p>
+        </div>
+
+        <div class="vitrin-visual" id="vitrinCanvasWrap"
+             role="group" aria-roledescription="ürün vitrini"
+             aria-label="Öne çıkan Ersağ ürünleri">
+          <!-- Ürün kartları bölüm görünüme yaklaşınca hazırlanır; öncesinde CSS fallback -->
+          <div class="vitrin-fallback" aria-hidden="true">
+            <div class="fallback-bottle"></div>
+          </div>
+          <div class="vp-stage" aria-hidden="true">
+            <div class="vp-glow" id="vitrinGlow"></div>
+            <div class="vp-deck" id="vitrinDeck"></div>
+          </div>
+          <div class="vitrin-caption" id="vitrinCaption" hidden>
+            <span class="vitrin-product-name" id="vitrinProductName" aria-live="polite">Kalsiyum · Magnezyum · Çinko · D Vitamini</span>
+            <span class="vitrin-product-tag">Takviye Edici Gıda</span>
+            <div class="vitrin-dots" id="vitrinDots"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4.5 FIRSAT ============ -->
+    <section class="section opportunity" id="firsat">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-no">04</span>
+          <h2 class="section-title">Bu iş <em>size göre mi?</em></h2>
+        </div>
+        <p class="opportunity-lede reveal">
+          Network marketing herkes için değildir — ve öyle olduğunu iddia etmiyoruz.
+          Ama esnek çalışmak, kendi hızınızda büyümek ve bir ekibin desteğini
+          arkanızda hissetmek istiyorsanız, tanışmaya değer.
+        </p>
+
+        <div class="benefit-grid">
+          <article class="benefit reveal">
+            <span class="benefit-no">a.</span>
+            <h3>Esnek çalışma</h3>
+            <p>Kendi saatlerinizi kendiniz belirlersiniz. İster ek gelir, ister tam zamanlı bir yol.</p>
+          </article>
+          <article class="benefit reveal d1">
+            <span class="benefit-no">b.</span>
+            <h3>Düşük başlangıç maliyeti</h3>
+            <p>Büyük yatırım, stok zorunluluğu veya dükkân kirası olmadan başlarsınız.</p>
+          </article>
+          <article class="benefit reveal d2">
+            <span class="benefit-no">c.</span>
+            <h3>Ekip desteği</h3>
+            <p>İlk günden itibaren yalnız değilsiniz; eğitim ve mentorluk sürecin parçası.</p>
+          </article>
+          <article class="benefit reveal d3">
+            <span class="benefit-no">d.</span>
+            <h3>Kişisel gelişim</h3>
+            <p>İletişim, sunum ve liderlik — bu işte kazandığınız beceriler sizinle kalır.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4.6 SÜREÇ / 3 ADIM ============ -->
+    <section class="section process" id="surec">
+      <div class="container">
+        <div class="section-head light reveal">
+          <span class="section-no">05</span>
+          <h2 class="section-title">Nasıl <em>başlarım?</em></h2>
+        </div>
+
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step-no">1</span>
+            <h3>İletişime geçin</h3>
+            <p>WhatsApp'tan bir merhaba yeter. Sorularınızı çekinmeden sorun.</p>
+          </li>
+          <li class="step reveal d1">
+            <span class="step-no">2</span>
+            <h3>Tanışma görüşmesi</h3>
+            <p>Kısa bir sohbetle beklentilerinizi dinler, süreci şeffafça anlatırım.</p>
+          </li>
+          <li class="step reveal d2">
+            <span class="step-no">3</span>
+            <h3>Ürünleri & fırsatı keşfedin</h3>
+            <p>Ürünleri deneyimleyin, size uygunsa kendi hızınızda başlayın.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 4.7 SOSYAL KANIT (PLACEHOLDER) ============ -->
+    <section class="section social-proof" id="gorusler">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-no">06</span>
+          <h2 class="section-title">Ekipten <em>sesler</em></h2>
+        </div>
+        <div class="soon-card reveal">
+          <span class="soon-badge">Yakında</span>
+          <p>Ekip üyelerimizden görüşler bu bölümde yer alacak.</p>
+          <!-- {{TODO: Gerçek ekip üyesi görüşleri (isim + izinli fotoğraf + kısa alıntı) hazır olduğunda
+               bu placeholder'ı gerçek referans kartlarıyla değiştirin. Uydurma yorum eklemeyin.}} -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4.8 İLETİŞİM ============ -->
+    <section class="section contact" id="iletisim">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="contact-copy">
+            <div class="section-head reveal">
+              <span class="section-no">07</span>
+              <h2 class="section-title">Bir mesaj kadar <em>yakınım</em></h2>
+            </div>
+            <p class="reveal">
+              İster ürünleri merak edin, ister iş fırsatını — ilk adım her zaman
+              kısa bir sohbet. Size en uygun kanaldan yazın, en kısa sürede dönüş yapayım.
+            </p>
+
+            <div class="contact-channels">
+              <a class="channel reveal" href="https://wa.me/905433743060" target="_blank" rel="noopener">
+                <svg width="22" height="22" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
+                <div><strong>WhatsApp</strong><span>0 543 374 30 60</span></div>
+              </a>
+              <a class="channel reveal d1" href="tel:{{TODO:+90XXXXXXXXXX}}">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                <div><strong>Telefon</strong><span>0 543 374 30 60</span></div>
+              </a>
+              <a class="channel reveal d2" href="{{TODO: https://instagram.com/kullaniciadi}}" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+                <div><strong>Instagram</strong><span>{{TODO: @kullaniciadi}}</span></div>
+              </a>
+            </div>
+          </div>
+
+          <form class="contact-form reveal" id="contactForm" novalidate>
+            <!-- NOT: Sunucu yok. Form, alanları bir mesaja çevirip ziyaretçinin
+                 kendi WhatsApp'ında hazır açar (main.js). Hiçbir veri saklanmaz.
+                 WhatsApp numarası aşağıdaki/yukarıdaki wa.me linklerinden okunur —
+                 numarayı doldurmak bu formu da otomatik çalıştırır. -->
+            <h3 class="form-title">Sizi arayayım</h3>
+            <div class="form-field">
+              <label for="fName">Adınız</label>
+              <input type="text" id="fName" name="name" autocomplete="name" required placeholder="Adınız Soyadınız">
+            </div>
+            <div class="form-field">
+              <label for="fPhone">Telefon</label>
+              <input type="tel" id="fPhone" name="phone" autocomplete="tel" required placeholder="05XX XXX XX XX">
+            </div>
+            <div class="form-field">
+              <label for="fMsg">Mesajınız</label>
+              <textarea id="fMsg" name="message" rows="4" placeholder="Ürünler mi, iş fırsatı mı? Kısaca yazın."></textarea>
+            </div>
+            <!-- Metin bilerek açık: WhatsApp'ın açılacağını önceden söylüyor,
+                 böylece son adım sürpriz olmuyor. -->
+            <button type="submit" class="btn btn-primary btn-block">
+              <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
+              WhatsApp'tan Gönder
+            </button>
+            <p class="form-status" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-brand"><a class="footer-brand-link" href="#top">Esra Akıncı</a></p>
+      <p class="footer-transparency">
+        Esra Akıncı, Ersağ Temizlik ve Kozmetik Ürünleri'nin bağımsız iş ortağıdır.
+        Bu site kişisel tanıtım amaçlıdır; Ersağ'ın resmi kurumsal sitesi değildir.
+      </p>
+      <p class="footer-legal">
+        Gıda takviyeleri ilaç değildir; hastalıkların önlenmesi veya tedavi edilmesi amacıyla kullanılmaz.
+      </p>
+      <p class="footer-copy">© <span id="year"></span> Esra Akıncı — Tüm hakları saklıdır.</p>
+    </div>
+  </footer>
+
+  <!-- Yüzen WhatsApp butonu (mobilde alt sabit bar) -->
+  <a class="wa-float" href="https://wa.me/905433743060" target="_blank" rel="noopener" aria-label="WhatsApp'tan mesaj gönder">
+    <svg width="22" height="22" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
+    <span>WhatsApp'tan Yazın</span>
+  </a>
+
+  <script src="main.js" defer></script>
+</body>
+</html>
