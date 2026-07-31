@@ -41,11 +41,22 @@
     docEl.style.setProperty('--scroll-progress', p.toFixed(4));
   }
 
+  /* Hero'ya özel ilerleme (0..1): sayfa geneli --scroll-progress hero sahnesi
+     için fazla kaba kalıyor — hero yüksekliğine göre ayrı hesaplanır. Hero
+     sahnesi bunu her karede okur; ayrı scroll dinleyicisi açılmaz. */
+  var heroEl = document.querySelector('.hero');
+  var heroProgress = 0;
+
   function onScroll() {
     var scrolled = window.scrollY > 24;
     if (scrolled !== lastScrolled) {
       header.classList.toggle('scrolled', scrolled);
       lastScrolled = scrolled;
+    }
+    if (heroEl) {
+      var h = heroEl.offsetHeight || 1;
+      var hp = window.scrollY / h;
+      heroProgress = hp < 0 ? 0 : (hp > 1 ? 1 : hp);
     }
     if (!progressQueued) {
       progressQueued = true;
@@ -240,7 +251,55 @@
     return renderer;
   }
 
-  /* ---------- HERO SAHNESİ: organik formlar + altın sarmal ---------- */
+  /* ---------- HERO SAHNESİ: BÜYÜYEN AĞ ----------
+     Fikir: merkezdeki tek düğümden dışa doğru büyüyen bir bağlantı ağı —
+     "tek kişiden ekibe" hikâyesinin görsel karşılığı. Sahne girişte sıfırdan
+     kurulur, ardından merkezden dışa nabız dalgaları yayılır.
+
+     Teknik seçimler:
+     - Düğümler tek bir THREE.Points; her düğüm ayrı mesh olsaydı 48 draw call
+       ve düğüm başına ayrı materyal gerekirdi (nabız renk değiştiriyor).
+       Points ile tek draw call, per-vertex boyut/renk serbest.
+     - Bağlantılar tek LineSegments. Hem düğümler hem çizgiler aynı sürüklenme
+       fonksiyonunu (DRIFT_GLSL) vertex shader'da uyguluyor — çizgi uçları
+       düğümlerden asla kopmaz, CPU'da konum güncellenmez.
+     - Zemin krem (açık) olduğu için additive blend kullanılmıyor: açık zeminde
+       toplamalı harman beyaza doyurur. "Parlama" = daha koyu/doygun renk ve
+       büyüyen nokta olarak ifade ediliyor. */
+
+  /* Düğüm ve çizgi uçlarının ortak sürüklenme fonksiyonu. İki shader'da da
+     birebir aynı olmak zorunda — bu yüzden tek yerde tutuluyor. */
+  var DRIFT_GLSL = [
+    'uniform float uDrift;',
+    'vec3 drift(vec3 p, float phase, float time) {',
+    '  return p + vec3(',
+    '    sin(time * 0.9 + phase) * 0.34 * uDrift,',
+    '    cos(time * 0.72 + phase * 1.7) * 0.26 * uDrift,',
+    '    sin(time * 0.55 + phase * 0.6) * 0.30',
+    '  );',
+    '}'
+  ].join('\n');
+
+  /* Ağın ortak uniform'ları: düğümler ve çizgiler aynı nesneleri paylaşır,
+     böylece nabız/scroll/fare tek yerde güncellenir. */
+  function heroUniforms(THREE, pixelRatio) {
+    return {
+      uTime:      { value: 0 },
+      uPixelRatio:{ value: pixelRatio },
+      uReveal:    { value: -1 },              // kaçıncı halkaya kadar açıldı
+      uPulse:     { value: -10 },             // nabız dalgasının yarıçapı
+      uMouse:     { value: new THREE.Vector2(0, 0) },
+      uMouseOn:   { value: 0 },               // fare parlaması açık mı (FPS koruması)
+      uSpread:    { value: 1 },               // scroll ile dışa açılma
+      uFade:      { value: 1 },               // scroll ile sönme
+      /* Aşağıdakiler görünür alan ölçüsüne göre init'te ayarlanır — sabit
+         sahne birimi kullanılsa telefonda salınım ve parlama devasa kalırdı. */
+      uDrift:     { value: 1 },               // salınım genliği çarpanı
+      uGlowR:     { value: 4.2 },             // fare parlama yarıçapı
+      uWaveW:     { value: 1.9 }              // nabız dalgasının kalınlığı
+    };
+  }
+
   function initHeroScene(THREE) {
     var container = document.getElementById('heroCanvasWrap');
     if (!container) return;
@@ -263,85 +322,408 @@
     var group = new THREE.Group();
     scene.add(group);
 
-    var mossMat = new THREE.MeshStandardMaterial({ color: 0x2e4b38, roughness: 0.55, metalness: 0.08 });
-    var creamMat = new THREE.MeshStandardMaterial({ color: 0xe9dfc8, roughness: 0.7, metalness: 0.02 });
-    var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a15c, roughness: 0.35, metalness: 0.55 });
-    var peachMat = new THREE.MeshStandardMaterial({ color: 0xdca47c, roughness: 0.6, metalness: 0.05 });
+    /* ----- Görünür alan ölçüsü -----
+       Yerleşim sabit sahne birimiyle yazılırsa dikey ekranlarda sahnenin
+       neredeyse tamamı kadraj dışında kalıyor (telefonda görünür yarı genişlik
+       ~2.7 birim, masaüstünde ~10.2). Bu yüzden her şey z=0 düzleminde
+       görünen yarı genişlik/yükseklik oranında konumlanır. */
+    var halfH = Math.tan((camera.fov * Math.PI / 180) / 2) * camera.position.z;
+    var halfW = halfH * (container.clientWidth / container.clientHeight);
+    var unit = Math.min(halfW, halfH);       // ölçek referansı (küçük kenar)
+    var reach = Math.max(halfW, halfH);      // nabız/parlama yarıçapı referansı
 
-    // Organik "damla/yaprak" formları: hafif ezilmiş küreler (düşük segment)
+    /* Ortam yansıması: 16x128 bir canvas'tan krem→altın→yeşil dikey gradyan
+       üretilip küp haritaya çevriliyor. Harici dosya yok, bir kez üretilir.
+       Küreler bu olmadan düz plastik görünüyordu. */
+    var envMap = (function () {
+      var c = document.createElement('canvas');
+      c.width = 16; c.height = 128;
+      var ctx = c.getContext('2d');
+      var g = ctx.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0.00, '#fdf8ec');
+      g.addColorStop(0.42, '#e3c68a');
+      g.addColorStop(0.72, '#9a7b3f');
+      g.addColorStop(1.00, '#2b4133');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 16, 128);
+
+      var tex = new THREE.CanvasTexture(c);
+      tex.mapping = THREE.EquirectangularReflectionMapping;
+      var rt = new THREE.WebGLCubeRenderTarget(64);
+      rt.fromEquirectangularTexture(renderer, tex);
+      tex.dispose();
+      return rt.texture;
+    })();
+
+    /* Arka plan organik formları: ağ steril bir teknoloji grafiğine dönmesin
+       diye iki damla korunuyor, derine itiliyor. */
     var blobDefs = [
-      { mat: mossMat,  pos: [-6.5,  2.2, -3], s: 1.9, squash: [1, 1.35, 0.8] },
-      { mat: peachMat, pos: [ 6.8, -2.6, -4], s: 1.5, squash: [1.2, 0.9, 1] },
-      { mat: creamMat, pos: [ 5.8,  3.0, -6], s: 1.2, squash: [0.85, 1.3, 1] },
-      { mat: mossMat,  pos: [-5.2, -3.4, -5], s: 1.1, squash: [1.3, 0.8, 1.1] }
+      { color: 0x2e4b38, nx: -0.80, ny:  0.42, z: -7, s: 0.40, squash: [1, 1.35, 0.8], rough: 0.5 },
+      { color: 0xdca47c, nx:  0.82, ny: -0.48, z: -8, s: 0.34, squash: [1.2, 0.9, 1],  rough: 0.55 }
     ];
     var blobs = blobDefs.map(function (def) {
-      var geo = new THREE.SphereGeometry(def.s, isMobile ? 14 : 22, isMobile ? 12 : 18);
-      var mesh = new THREE.Mesh(geo, def.mat);
-      mesh.position.set(def.pos[0], def.pos[1], def.pos[2]);
-      mesh.scale.set(def.squash[0], def.squash[1], def.squash[2]);
-      mesh.userData.baseY = def.pos[1];
+      var mat = new THREE.MeshStandardMaterial({
+        color: def.color, roughness: def.rough, metalness: 0.22,
+        envMap: envMap, envMapIntensity: 0.85
+      });
+      var geo = new THREE.SphereGeometry(def.s * unit, isMobile ? 18 : 26, isMobile ? 14 : 20);
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(def.nx * halfW, def.ny * halfH, def.z);
+      mesh.userData.baseY = mesh.position.y;
+      mesh.userData.squash = def.squash;
       mesh.userData.phase = Math.random() * Math.PI * 2;
+      mesh.scale.set(def.squash[0], def.squash[1], def.squash[2]);
       group.add(mesh);
       return mesh;
     });
 
-    // Altın sarmal: DNA/filiz hissi veren küçük küre helezonu
-    var helix = new THREE.Group();
-    var count = isMobile ? 24 : 40;
-    var sphereGeo = new THREE.SphereGeometry(0.13, 10, 8);
-    for (var i = 0; i < count; i++) {
-      var t = i / count;
-      var angle = t * Math.PI * 5;
-      var bead = new THREE.Mesh(sphereGeo, i % 4 === 0 ? peachMat : goldMat);
-      bead.position.set(Math.cos(angle) * 1.6, (t - 0.5) * 8.5, Math.sin(angle) * 1.6);
-      helix.add(bead);
+    /* ----- Düğüm yerleşimi -----
+       Dört halka: merkez 1 (Esra), sonra 6 / 14 / 27. Açılar altın açı ile
+       kaydırılıyor ki halkalar kusursuz simetrik görünmesin.
+       Metin alanı (.hero-content, max 860px) için eliptik dışlama: içine düşen
+       düğüm elipsin kenarına itilir, başlık okunur kalır. */
+    var RINGS = [
+      { r: 0.00, n: 1  },
+      { r: 0.45, n: 6  },
+      { r: 0.72, n: 14 },
+      { r: 1.00, n: 27 }
+    ];
+
+    /* Dışlama elipsi gerçek metin kutusundan ölçülür — 860px'lik sabit bir
+       varsayım telefonda metnin tamamını kaplamaz, masaüstünde ise gereğinden
+       geniş kalırdı. */
+    var contentEl = document.querySelector('.hero-content');
+    var exFx = 0.62, exFy = 0.34;
+    if (contentEl) {
+      var cr = contentEl.getBoundingClientRect();
+      exFx = Math.min(0.92, (cr.width  / container.clientWidth)  * 1.10);
+      exFy = Math.min(0.92, (cr.height / container.clientHeight) * 1.10);
     }
-    // Metnin üzerine binmemesi için sağ kenara ve arka plana yerleştirilir
-    helix.position.set(isMobile ? 3.2 : 5.6, 0, isMobile ? -5 : -3);
-    helix.rotation.z = 0.28;
-    group.add(helix);
+    var EX_RX = exFx * halfW, EX_RY = exFy * halfH;
+    var GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
-    // Halka: doğallık/denge hissi (torus — r128 uyumlu)
-    var ring = new THREE.Mesh(
-      new THREE.TorusGeometry(2.6, 0.04, 8, isMobile ? 48 : 80),
-      goldMat
-    );
-    ring.position.set(-3.2, 0.4, -3.5);
-    ring.rotation.set(1.1, 0.4, 0);
-    group.add(ring);
+    var nodes = [];
+    var seq = 0;
+    RINGS.forEach(function (ring, ri) {
+      for (var i = 0; i < ring.n; i++) {
+        var a = (i / ring.n) * Math.PI * 2 + seq * GOLDEN;
+        var rad = ring.r * (0.88 + Math.random() * 0.24);
+        // Kadrajın biraz dışına taşar — ağ çerçevede bitmiyormuş hissi verir
+        var x = Math.cos(a) * rad * halfW * 1.08;
+        var y = Math.sin(a) * rad * halfH * 1.04;
 
-    // Mouse parallax (yumuşatılmış)
+        if (ri > 0) {
+          // Elipsin içindeyse dışarı it
+          var e = Math.sqrt((x * x) / (EX_RX * EX_RX) + (y * y) / (EX_RY * EX_RY));
+          if (e < 1) {
+            var k = (1 / Math.max(e, 0.12)) * (1.02 + Math.random() * 0.22);
+            x *= k; y *= k;
+          }
+        }
+
+        var d = Math.sqrt(x * x + y * y);
+        nodes.push({
+          x: x,
+          y: y,
+          // Kubbe: dıştaki düğümler derinde. d/reach ile ekran boyutundan bağımsız
+          z: -2.5 - Math.pow(d / reach, 2) * 3.4 + (Math.random() - 0.5) * 1.4,
+          ring: ri,
+          phase: Math.random() * Math.PI * 2,
+          size: ri === 0 ? 26 : (18 - ri * 2.2) * (0.8 + Math.random() * 0.5)
+        });
+        seq++;
+      }
+    });
+    // Merkez düğüm başlığın arkasında kalır, dikkat çekmesin diye derinde
+    nodes[0].z = -6;
+
+    var nodeCount = nodes.length;
+    var nPos = new Float32Array(nodeCount * 3);
+    var nPhase = new Float32Array(nodeCount);
+    var nRing = new Float32Array(nodeCount);
+    var nSize = new Float32Array(nodeCount);
+    nodes.forEach(function (nd, i) {
+      nPos[i * 3] = nd.x; nPos[i * 3 + 1] = nd.y; nPos[i * 3 + 2] = nd.z;
+      nPhase[i] = nd.phase;
+      nRing[i] = nd.ring;
+      nSize[i] = nd.size;
+    });
+
+    var uniforms = heroUniforms(THREE, renderer.getPixelRatio());
+    // Salınım, parlama ve dalga kalınlığı ekran ölçüsüyle orantılı olmalı
+    uniforms.uDrift.value = Math.max(0.45, unit / 5.8);
+    uniforms.uGlowR.value = reach * 0.42;
+    uniforms.uWaveW.value = reach * 0.19;
+
+    var nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute('position', new THREE.BufferAttribute(nPos, 3));
+    nodeGeo.setAttribute('aPhase', new THREE.BufferAttribute(nPhase, 1));
+    nodeGeo.setAttribute('aRing', new THREE.BufferAttribute(nRing, 1));
+    nodeGeo.setAttribute('aSize', new THREE.BufferAttribute(nSize, 1));
+
+    var nodeMat = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: [
+        'attribute float aPhase;',
+        'attribute float aRing;',
+        'attribute float aSize;',
+        'uniform float uTime;',
+        'uniform float uPixelRatio;',
+        'uniform float uReveal;',
+        'uniform float uPulse;',
+        'uniform vec2  uMouse;',
+        'uniform float uMouseOn;',
+        'uniform float uGlowR;',
+        'uniform float uWaveW;',
+        'uniform float uSpread;',
+        'varying float vGlow;',
+        'varying float vAlpha;',
+        DRIFT_GLSL,
+        // easeOutBack — düğümler hafif "zıplayarak" belirir
+        'float pop(float x) {',
+        '  float c1 = 1.70158; float c3 = c1 + 1.0;',
+        '  float k = x - 1.0;',
+        '  return 1.0 + c3 * k * k * k + c1 * k * k;',
+        '}',
+        'void main() {',
+        '  vec3 p = drift(position, aPhase, uTime);',
+        '  p.xy *= uSpread;',
+        // Giriş: halka sırasına göre belirme
+        '  float rev = clamp(uReveal - aRing, 0.0, 1.0);',
+        '  float grow = rev <= 0.0 ? 0.0 : pop(rev);',
+        // Nabız: merkezden yayılan dalga geçerken parla
+        '  float d = length(position.xy);',
+        '  float wave = 1.0 - smoothstep(0.0, uWaveW, abs(d - uPulse));',
+        // Fare yakınlığı
+        '  float md = distance(p.xy, uMouse);',
+        '  float mouse = (1.0 - smoothstep(0.0, uGlowR, md)) * uMouseOn;',
+        '  vGlow = clamp(wave * 0.85 + mouse, 0.0, 1.0);',
+        '  vAlpha = grow;',
+        '  vec4 mv = modelViewMatrix * vec4(p, 1.0);',
+        '  gl_PointSize = aSize * grow * (1.0 + vGlow * 0.85) * uPixelRatio * (9.0 / -mv.z);',
+        '  gl_Position = projectionMatrix * mv;',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'precision mediump float;',
+        'uniform float uFade;',
+        'varying float vGlow;',
+        'varying float vAlpha;',
+        'void main() {',
+        '  float d = length(gl_PointCoord - vec2(0.5));',
+        '  if (d > 0.5) discard;',
+        '  float halo = smoothstep(0.5, 0.06, d);',
+        '  float core = smoothstep(0.24, 0.0, d);',
+        // Açık krem zemin: parlama = daha koyu ve doygun bronz/yeşil
+        // NOT: "active" GLSL ES 3.00'da ayrılmış kelime — kullanılamaz.
+        '  vec3 idle = vec3(0.796, 0.631, 0.361);',
+        '  vec3 hot  = vec3(0.482, 0.318, 0.098);',
+        '  vec3 col = mix(idle, hot, vGlow);',
+        '  float a = (halo * 0.42 + core * 0.58) * (0.55 + vGlow * 0.45);',
+        '  gl_FragColor = vec4(col, a * vAlpha * uFade);',
+        '}'
+      ].join('\n')
+    });
+
+    var points = new THREE.Points(nodeGeo, nodeMat);
+    group.add(points);
+
+    /* ----- Bağlantılar -----
+       Yakın düğüm çiftleri birleştirilir, düğüm başına derece sınırlanır
+       (yoksa dış halka spagettiye döner). Çizgiler dış halkanın indeksine
+       göre sıralanır: setDrawRange ile ilerleyen giriş animasyonu bedava. */
+    var MAX_DIST = reach * 0.5, MAX_DEG = 3;
+    var degree = new Array(nodeCount).fill(0);
+    var pairs = [];
+
+    /* Merkez düğüm (Esra) her zaman ilk halkaya bağlanır — mesafe sınırından
+       muaf. Dışlama elipsi ilk halkayı MAX_DIST'in ötesine ittiği için genel
+       kural burada merkezi yalnız bırakırdı; oysa "merkezden büyüyen ağ"ın
+       tamamı bu bağlantılara dayanıyor. */
+    for (var h = 1; h < nodeCount; h++) {
+      if (nodes[h].ring !== 1) continue;
+      degree[0]++; degree[h]++;
+      pairs.push({ a: 0, b: h, order: 0 });
+    }
+
+    for (var a = 0; a < nodeCount; a++) {
+      for (var b = a + 1; b < nodeCount; b++) {
+        if (Math.abs(nodes[a].ring - nodes[b].ring) > 1) continue;
+        var dx = nodes[a].x - nodes[b].x;
+        var dy = nodes[a].y - nodes[b].y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > MAX_DIST) continue;
+        if (degree[a] >= MAX_DEG || degree[b] >= MAX_DEG) continue;
+        degree[a]++; degree[b]++;
+        pairs.push({ a: a, b: b, order: Math.max(nodes[a].ring, nodes[b].ring) + dist * 0.1 });
+      }
+    }
+    pairs.sort(function (p, q) { return p.order - q.order; });
+
+    var lPos = new Float32Array(pairs.length * 6);
+    var lPhase = new Float32Array(pairs.length * 2);
+    var lRing = new Float32Array(pairs.length * 2);
+    pairs.forEach(function (pr, i) {
+      [pr.a, pr.b].forEach(function (idx, k) {
+        var nd = nodes[idx];
+        lPos[i * 6 + k * 3]     = nd.x;
+        lPos[i * 6 + k * 3 + 1] = nd.y;
+        lPos[i * 6 + k * 3 + 2] = nd.z;
+        lPhase[i * 2 + k] = nd.phase;
+        lRing[i * 2 + k]  = nd.ring;
+      });
+    });
+
+    var lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute('position', new THREE.BufferAttribute(lPos, 3));
+    lineGeo.setAttribute('aPhase', new THREE.BufferAttribute(lPhase, 1));
+    lineGeo.setAttribute('aRing', new THREE.BufferAttribute(lRing, 1));
+    lineGeo.setDrawRange(0, 0);
+
+    var lineMat = new THREE.ShaderMaterial({
+      uniforms: uniforms,
+      transparent: true,
+      depthWrite: false,
+      vertexShader: [
+        'attribute float aPhase;',
+        'attribute float aRing;',
+        'uniform float uTime;',
+        'uniform float uPulse;',
+        'uniform float uWaveW;',
+        'uniform float uSpread;',
+        'varying float vGlow;',
+        DRIFT_GLSL,
+        'void main() {',
+        '  vec3 p = drift(position, aPhase, uTime);',
+        '  p.xy *= uSpread;',
+        '  float d = length(position.xy);',
+        '  float wave = 1.0 - smoothstep(0.0, uWaveW * 1.26, abs(d - uPulse));',
+        // Düşük genlikli sürekli parıltı
+        '  float shimmer = 0.5 + 0.5 * sin(uTime * 2.5 + aPhase * 3.1);',
+        '  vGlow = clamp(wave * 0.9 + shimmer * 0.18, 0.0, 1.0);',
+        '  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);',
+        '}'
+      ].join('\n'),
+      fragmentShader: [
+        'precision mediump float;',
+        'uniform float uFade;',
+        'varying float vGlow;',
+        'void main() {',
+        '  vec3 idle = vec3(0.741, 0.596, 0.361);',
+        '  vec3 hot  = vec3(0.310, 0.400, 0.310);',
+        '  vec3 col = mix(idle, hot, vGlow);',
+        '  gl_FragColor = vec4(col, (0.16 + vGlow * 0.30) * uFade);',
+        '}'
+      ].join('\n')
+    });
+
+    var lines = new THREE.LineSegments(lineGeo, lineMat);
+    group.add(lines);
+
+    /* ----- Fare ----- */
     var targetX = 0, targetY = 0, curX = 0, curY = 0;
+    var ndcX = 0, ndcY = 0;
     if (!isMobile) {
       window.addEventListener('mousemove', function (e) {
-        targetX = (e.clientX / window.innerWidth - 0.5) * 2;
-        targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+        ndcX = (e.clientX / window.innerWidth) * 2 - 1;
+        ndcY = -((e.clientY / window.innerHeight) * 2 - 1);
+        targetX = ndcX;
+        targetY = -ndcY;
       }, { passive: true });
     }
 
+    /* Yerleşim açılıştaki en-boy oranına göre kuruldu. Pencere daralırsa (ör.
+       telefonu dikey çevirmek) ağ kadraj dışına taşacaktı; sahneyi yeniden
+       kurmak yerine grup eşit oranda küçültülür. */
+    var baseHalfW = halfW;
     window.addEventListener('resize', function () {
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
+      uniforms.uPixelRatio.value = renderer.getPixelRatio();
+
+      var hw = Math.tan((camera.fov * Math.PI / 180) / 2) * 14 * camera.aspect;
+      var k = Math.min(1, hw / baseHalfW);
+      group.scale.set(k, k, 1);
     }, { passive: true });
+
+    /* ----- FPS koruması -----
+       Mobilde tam sürüm çalışıyor. Cihaz yetişemezse düğüm sayısı değil,
+       yalnızca fare parlaması kapanır — sahne aynı görünür, yük düşer.
+       Kapatmak için: ADAPTIVE = false */
+    var ADAPTIVE = true;
+    var fpsFrames = 0, fpsSince = 0, degraded = false;
+
+    var PULSE_PERIOD = 4.0;
+    var t0 = 0;
+    var scrollSmooth = 0;
 
     var runner = createRunner(function (time) {
       var t = time * 0.001;
+      if (!t0) { t0 = t; fpsSince = t; }
+      var el = t - t0;
 
+      uniforms.uTime.value = t;
+
+      // Giriş: halka başına 0.45 sn gecikme
+      uniforms.uReveal.value = (el - 0.15) / 0.45;
+
+      // Çizgiler merkezden dışa doğru çizilir (çift sayıda vertex)
+      var lineT = (el - 0.4) / 1.7;
+      lineT = lineT < 0 ? 0 : (lineT > 1 ? 1 : lineT);
+      lineGeo.setDrawRange(0, Math.floor(pairs.length * lineT) * 2);
+
+      // Nabız — giriş bitince başlar
+      if (el > 2.1) {
+        var pt = ((el - 2.1) % PULSE_PERIOD) / PULSE_PERIOD;
+        uniforms.uPulse.value = pt * reach * 1.25;
+      }
+
+      // Scroll: kamera dalışı + dışa açılma + sönme
+      scrollSmooth += (heroProgress - scrollSmooth) * 0.08;
+      camera.position.z = 14 - scrollSmooth * 5;
+      uniforms.uSpread.value = 1 + scrollSmooth * 0.25;
+      uniforms.uFade.value = Math.max(0, 1 - scrollSmooth * 0.85);
+      group.rotation.z = scrollSmooth * 0.12;
+
+      // Fare / mobilde yavaş otomatik salınım
+      if (isMobile) {
+        targetX = Math.sin(t * 0.15) * 0.55;
+        targetY = Math.cos(t * 0.11) * 0.35;
+        ndcX = Math.sin(t * 0.09) * 0.8;
+        ndcY = Math.cos(t * 0.13) * 0.5;
+      }
+      curX += (targetX - curX) * 0.06;
+      curY += (targetY - curY) * 0.06;
+      group.rotation.y = curX * 0.28;
+      group.rotation.x = curY * 0.14 + scrollSmooth * 0.35;
+      camera.position.x = -curX * 0.9;
+      camera.position.y = curY * 0.5;
+      camera.lookAt(0, 0, -2);
+
+      // İmleci z=0 düzlemine yansıt (kamera z'si scroll ile değişiyor)
+      var halfH = Math.tan((camera.fov * Math.PI / 180) / 2) * camera.position.z;
+      uniforms.uMouse.value.set(ndcX * halfH * camera.aspect, ndcY * halfH);
+      uniforms.uMouseOn.value = degraded ? 0 : (el > 1.6 ? 1 : 0);
+
+      // Damlalar: ağdan farklı ritimde nefes alır
       blobs.forEach(function (blob, idx) {
-        blob.position.y = blob.userData.baseY + Math.sin(t * 0.5 + blob.userData.phase) * 0.45;
-        blob.rotation.y = t * 0.12 * (idx % 2 === 0 ? 1 : -1);
-        blob.rotation.x = Math.sin(t * 0.2 + idx) * 0.15;
+        var sq = blob.userData.squash;
+        var br = 1 + Math.sin(t * 0.28 + blob.userData.phase) * 0.06;
+        blob.position.y = blob.userData.baseY + Math.sin(t * 0.34 + blob.userData.phase) * 0.5;
+        blob.rotation.y = t * 0.1 * (idx % 2 === 0 ? 1 : -1);
+        blob.rotation.x = Math.sin(t * 0.18 + idx) * 0.14;
+        blob.scale.set(sq[0] * br, sq[1] * br, sq[2] * br);
       });
 
-      helix.rotation.y = t * 0.25;
-      ring.rotation.z = t * 0.1;
-
-      // Parallax yumuşatma
-      curX += (targetX - curX) * 0.04;
-      curY += (targetY - curY) * 0.04;
-      group.rotation.y = curX * 0.12;
-      group.rotation.x = curY * 0.06;
+      if (ADAPTIVE && !degraded) {
+        fpsFrames++;
+        if (t - fpsSince >= 2) {
+          if (fpsFrames / (t - fpsSince) < 30) degraded = true;
+          fpsFrames = 0; fpsSince = t;
+        }
+      }
 
       renderer.render(scene, camera);
     }, container);

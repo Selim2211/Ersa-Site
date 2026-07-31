@@ -384,6 +384,20 @@ a:focus-visible, button:focus-visible {
 .hero-canvas-wrap canvas.ready { opacity: 1; }
 
 .hero-content { position: relative; z-index: 1; max-width: 860px; }
+/* Ağ animasyonunun düğümleri metnin arkasından geçebiliyor. Başlık kontrastı
+   düşmesin diye içeriğin arkasına yumuşak krem maske. Kenarları tamamen
+   şeffaf → sahnenin sınırı görünmez. */
+.hero-content::before {
+  content: '';
+  position: absolute;
+  inset: -8% -12%;
+  z-index: -1;
+  background: radial-gradient(ellipse 58% 52% at 50% 48%,
+    rgba(250, 246, 236, .92) 0%,
+    rgba(250, 246, 236, .70) 45%,
+    rgba(250, 246, 236, 0) 78%);
+  pointer-events: none;
+}
 .hero-eyebrow {
   font-size: 13px;
   text-transform: uppercase;
