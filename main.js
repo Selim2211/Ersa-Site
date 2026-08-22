@@ -881,15 +881,18 @@
   }
 
   /* ---------- VİTRİN: ÜRÜN VİTRİNİ ----------
-     Dönüş tekniği: her ürün, ön ve arka fotoğrafı iki yüzü olan gerçek bir
-     3B düzlem. Düzlem Y ekseninde sürekli döner; yüz değişimi tam 90°'de,
-     yani düzlem profilden görünmezken olur → geçiş matematiksel olarak
-     görünmez, hayalet/çift görüntü imkânsız.
-     Dönüş hızı 0° ve 180° civarında yavaşlar (etiket okunur), 90°'den hızlı
-     geçer. Fotoğraflar hiçbir zaman esnetilmez veya yeniden örneklenmez, bu
-     yüzden görüntü kaynak kadar keskin kalır.
-     Beyaz stüdyo fonu bir kez flood fill ile kesilir. Canvas okunamazsa
-     (ör. file:// üzerinde tainted) ürün multiply harmanıyla gösterilir. */
+     Şişe bir DÖNME CİSMİ: her yatay kesiti bir daire. Bu yüzden ürün, dönen
+     düz bir fotoğraf levhası değil, gerçek bir katı cisim olarak çizilir.
+
+     tools/prep_urun.py fotoğraftan iki şey üretir:
+       urunN-wrap.webp  → 360°'ye açılmış yüzey dokusu (silindirik unwrap)
+       urunN.json       → satır başına yarıçap profili + kapak aralığı
+     Burada, her kare için silüetin içi satır satır taranır; ekrandaki x
+     konumu yüzey açısına (θ = asin(x/r)) çevrilir, dokudan o açının rengi
+     okunur ve üstüne ışık hesabı bindirilir. Dönüş = dokunun açı kayması.
+
+     Gölgelendirme yalnızca θ'ya bağlı olduğundan (dönüş açısına DEĞİL) tek
+     seferlik LUT'a alınır; kare başına iş, doku okuması + üç çarpma kalır. */
   function initVitrinShowcase() {
     var wrap = document.getElementById('vitrinCanvasWrap');
     var deck = document.getElementById('vitrinDeck');
@@ -899,47 +902,45 @@
     var dotsEl = document.getElementById('vitrinDots');
     if (!wrap || !deck) return;
 
-    /* frames: ürünün açı kareleri, dönüş sırasına göre (ön → yan → arka).
-       Düzlem her yarım turda bir sonraki kareye geçer; kare değişimi gizli
-       yüzde yapıldığı için görünmez. */
-    var products = [
-      {
-        name: 'Kalsiyum · Magnezyum · Çinko · D Vitamini',
-        tint: '46, 75, 56',
-        frames: ['images/urun1_1.png', 'images/urun1_2.png',
-                 'images/urun1_3.png', 'images/urun1_4.png']
-      },
-      {
-        name: 'Glukozamin Kondroitin MSM',
-        tint: '150, 110, 66',
-        frames: ['images/urun2_1.png', 'images/urun2_2.png',
-                 'images/urun2_3.png', 'images/urun2_4.png']
-      },
-      {
-        name: 'Akgünlük (Boswellia Serrata)',
-        tint: '104, 88, 62',
-        frames: ['images/urun3_1.png', 'images/urun3_2.png', 'images/urun3_3.png']
-      }
-    ];
+    var SOURCES = ['images/urun/urun1.json', 'images/urun/urun2.json',
+                   'images/urun/urun3.json'];
 
-    /* Slot yerleşimi: 0 = önde, 1/2 = arkada sağ/sol.
-       x kartın kendi genişliğine göre yüzde → responsive kalır. */
+    /* Slot yerleşimi: 0 = önde, 1/2 = arkada sağ/sol. */
     var LAYOUT = [
       { x:   0, z:    0, ry:   0, s: 1,    op: 1,    blur: 0,   bright: 1    },
       { x:  68, z: -250, ry: -28, s: 0.76, op: 0.58, blur: 1.5, bright: 0.85 },
       { x: -68, z: -250, ry:  28, s: 0.76, op: 0.58, blur: 1.5, bright: 0.85 }
     ];
 
-    var DWELL = 1300;   // yüz kameraya dönükken bekleme (hafif salınımla)
-    var TURN  = 760;    // yarım turun süresi
-    var SWING = 9;      // bekleme sırasındaki salınım genliği (derece)
+    var SPIN_MS = 26000;      // bir tam turun süresi
+    var DRAG_DEG = 0.55;      // sürüklemede piksel başına dönüş
+    var MAX_DPR = 1.5;        // render çözünürlüğü tavanı (kare süresi için)
 
-    var MAX_EDGE = 1400;  // matlama öncesi en uzun kenar sınırı
-    var HI = 250;         // bu parlaklığın üstü tam fon
-    var LO = 228;         // bu parlaklığın altı tam ürün (arası yumuşak kenar)
+    /* ---- θ tabloları: asin ve gölgelendirme, t = x/r üzerinden ---- */
+    var LUT_N = 2048;
+    var asinDeg = new Float32Array(LUT_N + 1);
+    for (var i = 0; i <= LUT_N; i++) {
+      asinDeg[i] = Math.asin(i / LUT_N * 2 - 1) * 180 / Math.PI;
+    }
 
-    function easeInOutCubic(p) {
-      return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    function shadeLUT(lightDeg, metal) {
+      /* mul: albedoyu çarpan (diffuse × fresnel), add: eklenen parlama.
+         prep_urun.py'deki render() ile birebir aynı formül. */
+      var mul = new Float32Array(LUT_N + 1);
+      var add = new Float32Array(LUT_N + 1);
+      var thL = lightDeg * Math.PI / 180;
+      for (var k = 0; k <= LUT_N; k++) {
+        var t = k / LUT_N * 2 - 1;
+        var th = Math.asin(t);
+        var c = Math.max(0, Math.cos(th - thL));
+        var at = Math.abs(t);
+        mul[k] = (0.62 + 0.38 * c) * (1 - 0.30 * at * at * at);
+        var spec = metal ? 0.34 * Math.pow(c, 22)
+                         : 0.13 * Math.pow(c, 60) + 0.07 * Math.pow(c, 8);
+        var rim = t > 0 ? 0.10 * Math.min(1, Math.max(0, (at - 0.90) / 0.10)) : 0;
+        add[k] = (spec + rim) * 255;
+      }
+      return { mul: mul, add: add };
     }
 
     function loadImage(src) {
@@ -951,153 +952,139 @@
       });
     }
 
-    /* Fonu keser + ürünü alpha sınır kutusuna kırpar (tutarlı çerçeveleme).
-       Dönen: { ok: true, canvas } | { ok: false } */
-    function matte(img) {
-      var k = Math.min(1, MAX_EDGE / Math.max(img.width, img.height));
-      var w = Math.max(2, Math.round(img.width * k));
-      var h = Math.max(2, Math.round(img.height * k));
+    /* Dokuyu piksel dizisine çevirir. Tainted canvas'ta (file://) null döner
+       → çağıran taraf still görsele düşer. */
+    function readTexture(img, w, h) {
       var cv = document.createElement('canvas');
       cv.width = w; cv.height = h;
-      var ctx = cv.getContext('2d');
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(img, 0, 0, w, h);
-
-      var data;
-      try { data = ctx.getImageData(0, 0, w, h); }
-      catch (e) { return { ok: false }; }
-      var p = data.data;
-
-      // Fotoğraf zaten şeffafsa kesme adımını atla
-      var hasAlpha = false;
-      for (var s = 0; s < w; s += 8) {
-        if (p[s * 4 + 3] < 250 || p[((h - 1) * w + s) * 4 + 3] < 250) { hasAlpha = true; break; }
-      }
-
-      if (!hasAlpha) {
-        var seen = new Uint8Array(w * h);
-        var stack = [];
-        for (var x = 0; x < w; x++) { stack.push(x, (h - 1) * w + x); }
-        for (var y = 0; y < h; y++) { stack.push(y * w, y * w + w - 1); }
-
-        while (stack.length) {
-          var i = stack.pop();
-          if (seen[i]) continue;
-          seen[i] = 1;
-          var o = i * 4;
-          var lum = Math.min(p[o], p[o + 1], p[o + 2]);
-          if (lum < LO) continue;   // ürün sınırına geldik: yayılmayı durdur
-          // LO..HI arası kenar pikseli → parlaklıkla orantılı kısmi şeffaflık
-          p[o + 3] = lum >= HI ? 0 : Math.round(255 * (HI - lum) / (HI - LO));
-          var cx = i % w, cy = (i / w) | 0;
-          if (cx > 0) stack.push(i - 1);
-          if (cx < w - 1) stack.push(i + 1);
-          if (cy > 0) stack.push(i - w);
-          if (cy < h - 1) stack.push(i + w);
-        }
-        ctx.putImageData(data, 0, 0);
-      }
-
-      var x0 = w, y0 = h, x1 = 0, y1 = 0;
-      for (var by = 0; by < h; by++) {
-        for (var bx = 0; bx < w; bx++) {
-          if (p[(by * w + bx) * 4 + 3] > 24) {
-            if (bx < x0) x0 = bx;
-            if (bx > x1) x1 = bx;
-            if (by < y0) y0 = by;
-            if (by > y1) y1 = by;
-          }
-        }
-      }
-      if (x1 <= x0 || y1 <= y0) return { ok: true, canvas: cv };
-
-      var cw = x1 - x0 + 1, chh = y1 - y0 + 1;
-      var out = document.createElement('canvas');
-      out.width = cw; out.height = chh;
-      out.getContext('2d').drawImage(cv, x0, y0, cw, chh, 0, 0, cw, chh);
-      return { ok: true, canvas: out };
+      var cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(img, 0, 0, w, h);
+      try { return cx.getImageData(0, 0, w, h).data; }
+      catch (e) { return null; }
     }
 
-    function canvasUrl(canvas) {
-      return new Promise(function (resolve) {
-        if (canvas.toBlob) {
-          canvas.toBlob(function (blob) {
-            resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png'));
-          }, 'image/png');
-        } else {
-          resolve(canvas.toDataURL('image/png'));
-        }
-      });
-    }
-
-    function prepareFace(src) {
-      return loadImage(src).then(function (img) {
-        var m = matte(img);
-        if (!m.ok) return { src: src, raw: true, ratio: img.width / img.height };
-        return canvasUrl(m.canvas).then(function (url) {
-          return { src: url, raw: false, ratio: m.canvas.width / m.canvas.height };
+    function loadProduct(url) {
+      return fetch(url).then(function (r) { return r.json(); }).then(function (meta) {
+        var base = url.replace(/\.json$/, '');
+        return loadImage(base + '-wrap.webp').then(function (img) {
+          var tex = readTexture(img, meta.texW, meta.texH);
+          return {
+            meta: meta,
+            tex: tex,
+            still: base + '-still.webp',
+            radii: Float32Array.from(meta.radii),
+            glass: shadeLUT(meta.light, false),
+            metal: shadeLUT(meta.light, true)
+          };
         });
       });
     }
 
-    function prepare(p) {
-      return Promise.all(p.frames.map(prepareFace));
+    /* ---- Tek karelik çizim: silüetin içini satır satır doldurur ---- */
+    function draw(p, ctx, W, H, angle) {
+      var m = p.meta, tex = p.tex, radii = p.radii;
+      var texW = m.texW, texH = m.texH;
+      var img = ctx.createImageData(W, H);
+      var out = img.data;
+      var scale = H / texH;
+      var cx = W / 2;
+      var capTop = m.capY[0], capBot = m.capY[1];
+      var ang = ((angle % 360) + 360) % 360;
+
+      for (var yo = 0; yo < H; yo++) {
+        var ty = (yo / scale) | 0;
+        if (ty >= texH) ty = texH - 1;
+        var r = radii[ty] * scale;
+        if (r < 0.5) continue;
+        var lut = (ty >= capTop && ty <= capBot) ? p.metal : p.glass;
+        var mul = lut.mul, add = lut.add;
+        var texRow = ty * texW * 4;
+        var rowOut = yo * W * 4;
+        var x0 = Math.max(0, Math.floor(cx - r));
+        var x1 = Math.min(W - 1, Math.ceil(cx + r));
+
+        for (var xo = x0; xo <= x1; xo++) {
+          var dx = xo + 0.5 - cx;
+          var t = dx / r;
+          if (t < -1) t = -1; else if (t > 1) t = 1;
+          var k = ((t + 1) * 0.5 * LUT_N) | 0;
+
+          // θ (derece) + dönüş açısı → doku sütunu
+          var u = (asinDeg[k] + ang) * (texW / 360);
+          u = u % texW;
+          if (u < 0) u += texW;
+          var si = texRow + ((u | 0) << 2);
+
+          var f = mul[k], a = add[k];
+          var o = rowOut + (xo << 2);
+          out[o]     = tex[si]     * f + a;
+          out[o + 1] = tex[si + 1] * f + a;
+          out[o + 2] = tex[si + 2] * f + a;
+          // Kenarda kısmi kapsama → tırtıksız silüet
+          var cov = r + 0.5 - (dx < 0 ? -dx : dx);
+          out[o + 3] = cov >= 1 ? 255 : (cov <= 0 ? 0 : (cov * 255) | 0);
+        }
+      }
+      ctx.putImageData(img, 0, 0);
     }
 
-    Promise.all(products.map(prepare)).then(function (shots) {
+    Promise.all(SOURCES.map(loadProduct)).then(function (products) {
       var index = 0;
+      var dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
 
-      function faceEl(cls, shot, alt) {
-        var face = document.createElement('div');
-        face.className = 'vp-face ' + cls;
-        var img = document.createElement('img');
-        img.src = shot.src;
-        img.alt = alt;
-        img.decoding = 'async';
-        img.draggable = false;
-        face.appendChild(img);
-        return face;
-      }
-
-      var cards = shots.map(function (frames, i) {
+      var cards = products.map(function (p, i) {
         var card = document.createElement('figure');
-        card.className = 'vp-card' + (frames[0].raw ? ' is-raw' : '');
-        // Kart oranı ilk kareden; diğer kareler object-fit ile içine oturur
-        card.style.setProperty('--ratio', frames[0].ratio.toFixed(4));
-
-        var shotEl = document.createElement('div');
-        shotEl.className = 'vp-shot';
+        card.className = 'vp-card';
+        card.style.setProperty('--ratio',
+          (2 * p.meta.maxR / p.meta.texH).toFixed(4));
 
         var pool = document.createElement('div');
         pool.className = 'vp-pool';
+        card.appendChild(pool);
 
-        /* İki yüz dönüşümlü kullanılır: biri kameraya bakarken diğeri
-           gizlidir ve gizliyken bir sonraki açı karesi ona yüklenir.
-           Böylece 2 değil, ürünün tüm kareleri sırayla dönüşe girer. */
-        var turn = document.createElement('div');
-        turn.className = 'vp-turn';
-        var faceA = faceEl('is-a', frames[0], products[i].name);
-        var faceB = faceEl('is-b', frames[1 % frames.length], '');
-        turn.appendChild(faceA);
-        turn.appendChild(faceB);
-
-        // Profilden görünürken beliren kenar parlaması — düzlem sıfır
-        // genişliğe inerken ürünün kenarı ışık alıyormuş gibi durur
-        var edge = document.createElement('div');
-        edge.className = 'vp-edge';
-
-        shotEl.appendChild(pool);
-        shotEl.appendChild(turn);
-        shotEl.appendChild(edge);
-        card.appendChild(shotEl);
+        if (p.tex) {
+          var cv = document.createElement('canvas');
+          cv.className = 'vp-canvas';
+          card.appendChild(cv);
+          card._cv = cv;
+          card._ctx = cv.getContext('2d');
+        } else {
+          // Doku okunamadı (tainted canvas): sabit görsele düş
+          var im = document.createElement('img');
+          im.className = 'vp-canvas';
+          im.src = p.still;
+          im.alt = p.meta.name;
+          im.draggable = false;
+          card.appendChild(im);
+        }
+        card._p = p;
+        card.addEventListener('click', function () { go(i, true); });
         deck.appendChild(card);
-
-        card._frames = frames;
-        card._imgA = faceA.querySelector('img');
-        card._imgB = faceB.querySelector('img');
-        card._step = 0;   // kaçıncı yarım turdayız
         return card;
       });
+
+      /* Canvas piksel boyutu: CSS boyutu × DPR (tavanlı).
+         ÖNEMLİ: getBoundingClientRect DEĞİL offsetWidth/Height kullanılır —
+         kartlar 3B dönüşümle ölçeklendiği için rect, geçiş sırasında
+         animasyonun o anki ara değerini verir ve canvas yanlış boyutlanır. */
+      function resize() {
+        cards.forEach(function (card) {
+          var cv = card._cv;
+          if (!cv) return;
+          var w = Math.max(2, Math.round(card.offsetWidth * dpr));
+          var h = Math.max(2, Math.round(card.offsetHeight * dpr));
+          if (cv.width !== w || cv.height !== h) {
+            cv.width = w; cv.height = h;
+            card._dirty = true;
+          }
+        });
+      }
+
+      function paint(card, angle) {
+        if (!card._cv) return;
+        draw(card._p, card._ctx, card._cv.width, card._cv.height, angle);
+        card._dirty = false;
+      }
 
       var dots = [];
       if (dotsEl) {
@@ -1106,7 +1093,7 @@
           var b = document.createElement('button');
           b.type = 'button';
           b.className = 'vp-dot';
-          b.setAttribute('aria-label', p.name);
+          b.setAttribute('aria-label', p.meta.name);
           b.addEventListener('click', function () { go(i, true); });
           dotsEl.appendChild(b);
           dots.push(b);
@@ -1127,7 +1114,7 @@
           card.style.zIndex = String(10 - slot);
           card.classList.toggle('is-active', slot === 0);
         });
-        if (glow) glow.style.setProperty('--tint', products[index].tint);
+        if (glow) glow.style.setProperty('--tint', products[index].meta.tint);
         dots.forEach(function (d, i) {
           d.classList.toggle('active', i === index);
           d.setAttribute('aria-current', i === index ? 'true' : 'false');
@@ -1138,103 +1125,55 @@
       function setName(instant) {
         if (!captionEl || !nameEl) return;
         clearTimeout(nameTimer);
-        if (instant) { nameEl.textContent = products[index].name; return; }
+        if (instant) { nameEl.textContent = products[index].meta.name; return; }
         captionEl.classList.add('switching');
         nameTimer = setTimeout(function () {
-          nameEl.textContent = products[index].name;
+          nameEl.textContent = products[index].meta.name;
           captionEl.classList.remove('switching');
         }, 300);   /* CSS .vitrin-product-name geçişiyle eşleşir */
       }
 
-      /* ---- Dönüş zaman çizelgesi ----
-         'dwell' : yüz kameraya dönük, hafif salınım
-         'turn'  : yarım tur (yüz değişimi 90°'de, görünmez)
-         İki yarım tur tamamlanınca (ön yüze dönüldüğünde) sıradaki ürüne geçilir. */
-      var spin = { base: 0, phase: 'dwell', t0: 0, halves: 0 };
-      var raf = null;
-
-      function setSpin(card, deg) {
-        card.style.setProperty('--spin', deg.toFixed(2) + 'deg');
-        var rad = deg * Math.PI / 180;
-        // Düzlem profile yaklaşırken zemin gölgesi daralır
-        card.style.setProperty('--flat', (0.55 + 0.45 * Math.abs(Math.cos(rad))).toFixed(3));
-        // Kenar parlaması yalnızca tam profil anında belirir (dar tepe)
-        card.style.setProperty('--edge', Math.pow(Math.abs(Math.sin(rad)), 8).toFixed(3));
-      }
-
-      /* Yarım tur bitti: az önce gizlenen yüze bir sonraki açı karesini yükle.
-         Yüz gizliyken değiştiği için kare geçişi hiçbir zaman görünmez. */
-      function loadNextFrame(card) {
-        var f = card._frames;
-        if (f.length < 3) return;                 // 2 kare zaten dönüşümlü
-        card._step++;
-        var hidden = (card._step % 2 === 0) ? card._imgB : card._imgA;
-        var nextIdx = (card._step + 1) % f.length;
-        hidden.src = f[nextIdx].src;
-      }
-
-      function resetSpin(now) {
-        cards.forEach(function (c) {
-          c.style.setProperty('--spin', '0deg');
-          c.style.setProperty('--flat', '1');
-          c.style.setProperty('--edge', '0');
-          // Kareleri başa sar
-          c._step = 0;
-          c._imgA.src = c._frames[0].src;
-          c._imgB.src = c._frames[1 % c._frames.length].src;
-        });
-        spin = { base: 0, phase: 'dwell', t0: now || performance.now(), halves: 0 };
-      }
+      /* ---- Dönüş döngüsü ---- */
+      var angle = 0, raf = null, last = 0, dragging = false, paused = false;
 
       function frame(now) {
         raf = requestAnimationFrame(frame);
-        var card = cards[index];
-        if (!spin.t0) spin.t0 = now;
-        var e = now - spin.t0;
-
-        if (spin.phase === 'dwell') {
-          setSpin(card, spin.base + Math.sin(e / 700) * SWING);
-          if (e >= DWELL) { spin.phase = 'turn'; spin.t0 = now; }
-        } else {
-          var p = Math.min(1, e / TURN);
-          setSpin(card, spin.base + 180 * easeInOutCubic(p));
-          if (p >= 1) {
-            spin.base = (spin.base + 180) % 360;
-            spin.phase = 'dwell';
-            spin.t0 = now;
-            spin.halves++;
-            loadNextFrame(card);
-            // Ürünün tüm kareleri gösterildiğinde sıradaki ürüne geç
-            if (spin.halves % card._frames.length === 0) next();
-          }
+        var dt = last ? Math.min(now - last, 64) : 0;
+        last = now;
+        if (!dragging && !paused && !prefersReducedMotion) {
+          angle = (angle + dt * 360 / SPIN_MS) % 360;
+        } else if (!cards[index]._dirty) {
+          return;   // duruyor ve çizim güncel → boş kare
         }
+        paint(cards[index], angle);
       }
 
       function run() {
-        if (raf || prefersReducedMotion) return;
-        spin.t0 = 0;                 // ilk karede tazelenir (duraklamadan sonra sıçramasın)
+        if (raf) return;
+        last = 0;
         raf = requestAnimationFrame(frame);
       }
       function halt() {
         if (raf) { cancelAnimationFrame(raf); raf = null; }
       }
 
-      /* ---- Ürün değiştirme ---- */
-      function next() { go(index + 1); }
       function go(i, byUser) {
         var n = ((i % cards.length) + cards.length) % cards.length;
         if (n === index) return;
         index = n;
-        resetSpin();
         place();
         setName();
-        if (byUser) { halt(); sync(); }
+        resize();
+        cards.forEach(function (c) { paint(c, c === cards[index] ? angle : 0); });
+        if (byUser) sync();
       }
 
       /* ---- Yalnızca görünürken ve sekme öndeyken çalış ---- */
       var onScreen = false, tabVisible = !document.hidden;
       function sync() {
-        if (onScreen && tabVisible) run(); else halt();
+        /* Hareket azaltma tercihinde döngü hiç kurulmaz: ürün 0°'de duruyor,
+           sürükleme zaten senkron çiziyor — boşa dönen rAF'a gerek yok. */
+        if (onScreen && tabVisible && !prefersReducedMotion) run(); else halt();
       }
 
       var io = new IntersectionObserver(function (entries) {
@@ -1247,6 +1186,15 @@
         tabVisible = !document.hidden;
         sync();
       });
+
+      /* Fare üstündeyken / klavye odağındayken dönüş durur:
+         etiketi okumak isteyen kullanıcı ürünü kaçırmasın. */
+      wrap.addEventListener('pointerenter', function (e) {
+        if (e.pointerType === 'mouse') paused = true;
+      });
+      wrap.addEventListener('pointerleave', function () { paused = false; });
+      wrap.addEventListener('focusin', function () { paused = true; });
+      wrap.addEventListener('focusout', function () { paused = false; });
 
       /* ---- İmleç paralaksı: deste bütün olarak hafifçe eğilir ---- */
       var TILT = prefersReducedMotion ? 0 : 7;
@@ -1261,7 +1209,7 @@
 
       if (TILT) {
         wrap.addEventListener('pointermove', function (e) {
-          if (e.pointerType !== 'mouse') return;
+          if (e.pointerType !== 'mouse' || dragging) return;
           var r = wrap.getBoundingClientRect();
           tiltY = ((e.clientX - r.left) / r.width - 0.5) * 2 * TILT;
           tiltX = -((e.clientY - r.top) / r.height - 0.5) * 2 * (TILT * 0.6);
@@ -1272,44 +1220,74 @@
         });
       }
 
-      /* ---- Fare ile sürükleyerek ürün değiştirme ----
-         Dokunmatik swipe'ın masaüstü karşılığı. cursor: grab ancak bu
-         kod varken dürüst bir vaat olur — olmayan bir etkileşimi vaat
-         eden imleç hiç imleçten kötüdür. */
-      var dragX = null;
+      /* ---- Sürükleyerek elle çevirme ----
+         cursor: grab'ın karşılığı: yatay sürükleme ürünü kendi ekseninde
+         döndürür. Dokunmatikte de aynı; dikey kaydırma engellenmez
+         (CSS touch-action: pan-y). */
+      var dragFrom = 0, dragBase = 0, moved = 0;
+
+      function dragStart(x) {
+        dragging = true; moved = 0;
+        dragFrom = x; dragBase = angle;
+        wrap.classList.add('is-dragging');
+      }
+      function dragMove(x) {
+        if (!dragging) return;
+        var dx = x - dragFrom;
+        if (Math.abs(dx) > moved) moved = Math.abs(dx);
+        angle = dragBase + dx * DRAG_DEG;
+        paint(cards[index], angle);
+      }
+      function dragEnd() {
+        if (!dragging) return;
+        dragging = false;
+        wrap.classList.remove('is-dragging');
+      }
+
       wrap.addEventListener('pointerdown', function (e) {
         if (e.pointerType !== 'mouse') return;
-        dragX = e.clientX;
-        wrap.classList.add('is-dragging');
+        dragStart(e.clientX);
       });
-      wrap.addEventListener('pointerup', function (e) {
-        if (dragX === null) return;
-        var dx = e.clientX - dragX;
-        dragX = null;
-        wrap.classList.remove('is-dragging');
-        if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1), true);
-      });
-      wrap.addEventListener('pointercancel', function () {
-        dragX = null;
-        wrap.classList.remove('is-dragging');
-      });
-
-      /* ---- Dokunmatik: yatay kaydırarak ürün değiştirme ---- */
-      var swipeX = null;
-      wrap.addEventListener('touchstart', function (e) {
-        swipeX = e.touches[0].clientX;
+      window.addEventListener('pointermove', function (e) {
+        if (dragging && e.pointerType === 'mouse') dragMove(e.clientX);
       }, { passive: true });
-      wrap.addEventListener('touchend', function (e) {
-        if (swipeX === null) return;
-        var dx = e.changedTouches[0].clientX - swipeX;
-        swipeX = null;
-        if (Math.abs(dx) > 40) go(index + (dx < 0 ? 1 : -1), true);
+      window.addEventListener('pointerup', dragEnd);
+      wrap.addEventListener('pointercancel', dragEnd);
+
+      /* Dokunmatikte yön ayrımı: parmak dikeyde gidiyorsa bu bir sayfa
+         kaydırmasıdır, ürünü çevirmeye kalkmayız. Yön ilk birkaç pikselde
+         bir kez belirlenir, ortada değişmez — yoksa kaydırırken şişe titrer. */
+      var touchY0 = 0, touchAxis = '';
+      wrap.addEventListener('touchstart', function (e) {
+        touchY0 = e.touches[0].clientY;
+        touchAxis = '';
+        dragStart(e.touches[0].clientX);
+      }, { passive: true });
+      wrap.addEventListener('touchmove', function (e) {
+        var t = e.touches[0];
+        if (!touchAxis) {
+          var dx = Math.abs(t.clientX - dragFrom);
+          var dy = Math.abs(t.clientY - touchY0);
+          if (dx < 6 && dy < 6) return;          // henüz belirsiz
+          touchAxis = dx > dy ? 'x' : 'y';
+          if (touchAxis === 'y') { dragEnd(); return; }
+        }
+        if (touchAxis === 'x') dragMove(t.clientX);
+      }, { passive: true });
+      wrap.addEventListener('touchend', dragEnd, { passive: true });
+
+      /* Yeniden boyutlandırmada canvas.width'e yazmak tuvali temizler —
+         bu yüzden sadece aktif kart değil, hepsi yeniden çizilir. */
+      window.addEventListener('resize', function () {
+        resize();
+        cards.forEach(function (c) { paint(c, c === cards[index] ? angle : 0); });
       }, { passive: true });
 
       /* ---- Görünür hale getir ---- */
-      resetSpin();
       place();
       setName(true);
+      resize();
+      cards.forEach(function (c) { paint(c, 0); });
       if (captionEl) captionEl.hidden = false;
       wrap.classList.add('is-ready');
       sync();

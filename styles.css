@@ -274,9 +274,38 @@ a:focus-visible, button:focus-visible {
   display: flex; align-items: center; justify-content: space-between;
 }
 .brand {
-  display: flex; flex-direction: column; justify-content: center;
+  display: flex; align-items: center;
+  gap: clamp(10px, 1.4vw, 16px);
   line-height: 1.2;
   min-height: 44px;   /* dokunma hedefi */
+}
+.brand-text { display: flex; flex-direction: column; justify-content: center; }
+/* Logolar saydam PNG: krem "pul" içinde durur ki header kaydırmada
+   yarı saydam zemine geçerken bile marka alanı okunur kalsın. */
+.brand-mark {
+  flex: 0 0 auto;
+  display: grid; place-items: center;
+  width: clamp(38px, 4.4vw, 48px);
+  height: clamp(38px, 4.4vw, 48px);
+  padding: 5px;
+  border-radius: var(--r-sm);
+  background: linear-gradient(160deg, #FFFDF7, var(--cream-soft));
+  border: 1px solid rgba(168, 123, 47, .28);
+  box-shadow: var(--shadow-sm);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.brand-mark img {
+  display: block;
+  width: 100%; height: 100%;
+  object-fit: contain;
+}
+.brand:hover .brand-mark {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+@media (max-width: 560px) {
+  /* Dar ekranda ikinci pul yer kaplamasın; Ersağ markası kalır. */
+  .brand-mark:last-child { display: none; }
 }
 .brand-name {
   font-family: var(--font-serif);
@@ -284,6 +313,7 @@ a:focus-visible, button:focus-visible {
   font-weight: 500;
   letter-spacing: .01em;
 }
+.brand-sub-long { font-style: normal; }
 .brand-sub {
   font-size: 11px;
   text-transform: uppercase;
@@ -494,32 +524,87 @@ a:focus-visible, button:focus-visible {
   gap: clamp(36px, 6vw, 80px);
   align-items: start;
 }
-.about-photo { position: relative; }
-.photo-placeholder {
-  aspect-ratio: 4 / 5;
+.about-photo {
+  position: relative;
+  /* Kağıt baskı hissi: krem paspartu + ince altın hairline + hafif eğim */
+  padding: clamp(10px, 1.2vw, 14px);
+  background: linear-gradient(160deg, #FFFDF7, var(--cream-soft));
+  border: 1px solid rgba(168, 123, 47, .30);
   border-radius: var(--radius);
-  border: 1.5px dashed var(--gold-soft);
-  background:
-    radial-gradient(ellipse at 30% 25%, rgba(46, 75, 56, .08), transparent 60%),
-    var(--cream-soft);
-  display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 14px;
-  color: var(--ink-soft);
-  text-align: center;
-  font-size: 15px;
+  box-shadow: var(--shadow-lg);
   transform: rotate(-1.5deg);
-  transition: transform .25s var(--ease);   /* mikro-etkileşim: 150–300ms */
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
-.photo-placeholder:hover { transform: rotate(0deg); }
-.photo-placeholder small { color: var(--gold-ink); font-weight: 600; }
+.about-photo:hover {
+  transform: rotate(0deg) translateY(-4px);
+  box-shadow: var(--shadow-xl);
+}
+.about-photo picture {
+  display: block; position: relative;
+  border-radius: calc(var(--radius) - 8px);
+  overflow: hidden;
+}
+/* Fotoğrafın soğuk beyazını krem zeminle aynı aileye çeken çok hafif altın katman */
+.about-photo picture::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(201, 161, 92, .10), rgba(46, 75, 56, .08));
+  mix-blend-mode: multiply;
+  opacity: .5;
+  pointer-events: none;
+}
+.about-photo img {
+  display: block;
+  width: 100%; height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
 .photo-caption {
-  margin-top: 14px;
+  margin-top: 12px;
   font-family: var(--font-serif);
   font-style: italic;
   font-size: 14px;
   color: var(--ink-soft);
   text-align: right;
 }
+/* Hakkımda gövdesi: paragraflar arası nefes + kariyer çizelgesi */
+.about-body > p { margin-bottom: 16px; color: var(--ink-soft); max-width: 62ch; }
+.about-sub {
+  font-family: var(--font-serif);
+  font-size: clamp(19px, 2.2vw, 23px);
+  font-weight: 500;
+  color: var(--moss-deep);
+  margin: 28px 0 12px;
+}
+.about-timeline {
+  list-style: none;
+  margin: 24px 0 28px;
+  padding-left: 18px;
+  border-left: 1px solid var(--line);
+}
+.about-timeline li {
+  position: relative;
+  display: flex; align-items: baseline; gap: 14px;
+  padding: 8px 0;
+}
+/* Çizgi üstündeki altın nokta — yeni varlık değil, ::before */
+.about-timeline li::before {
+  content: '';
+  position: absolute; left: -23px; top: 17px;
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  box-shadow: 0 0 0 3px var(--cream);
+}
+.tl-year {
+  flex: 0 0 auto;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  color: var(--gold-ink);
+  font-weight: 600;
+}
+.tl-text { color: var(--ink-soft); }
+
 .about-story {
   font-family: var(--font-serif);
   font-size: clamp(19px, 2.4vw, 24px);
@@ -725,8 +810,8 @@ a:focus-visible, button:focus-visible {
 .vp-card {
   position: absolute;
   left: 50%; top: 50%;
-  height: 78%;
-  max-width: 66%;
+  height: 86%;
+  max-width: 72%;
   margin: 0;
   aspect-ratio: var(--ratio, .5);
   transform-style: preserve-3d;
@@ -738,61 +823,23 @@ a:focus-visible, button:focus-visible {
   transition: transform 1s cubic-bezier(.22, .85, .28, 1);
   will-change: transform;
 }
-.vp-shot {
-  position: relative;
-  width: 100%; height: 100%;
-  transform-style: preserve-3d;
-}
-
-/* Çevrilen düzlem: iki yüzü olan gerçek 3B levha.
-   Yüz değişimi 90°'de, düzlem profilden görünmezken olur → görünmez geçiş. */
-.vp-turn {
-  position: relative;
-  width: 100%; height: 100%;
-  transform-style: preserve-3d;
-  transform: rotateY(var(--spin, 0deg));
-}
-.vp-face {
+/* Katı cisim canvas'ta çizilir; kart oranı --ratio ile sabit tutulur, bu
+   yüzden canvas kartı esnetmeden doldurur. filter/opacity burada güvenli:
+   canvas'ın içinde 3B çocuk yok. */
+.vp-canvas {
   position: absolute; inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-.vp-face.is-b { transform: rotateY(180deg); }
-.vp-face img {
   display: block;
   width: 100%; height: 100%;
-  object-fit: contain;
   opacity: var(--op, 1);
   filter: blur(var(--blur, 0px)) brightness(var(--bright, 1));
   transition: opacity .8s ease, filter .8s ease;
 }
-
-/* Kenar parlaması: düzlem tam profildeyken (sıfır genişlik) beliren ince
-   dikey şerit — ürünün kenarı ışık alıyormuş gibi durur, "çakma" hissini
-   kapatır. Yalnızca 90°/270° civarında görünür. */
-.vp-edge {
-  position: absolute;
-  left: 50%; top: 5%;
-  width: 4%; height: 90%;
-  transform: translateX(-50%);
-  border-radius: var(--r-pill);
-  background: linear-gradient(to right,
-    rgba(29, 46, 34, 0),
-    rgba(96, 74, 44, .55) 30%,
-    rgba(255, 248, 232, .55) 55%,
-    rgba(29, 46, 34, 0));
-  filter: blur(1.5px);
-  opacity: var(--edge, 0);
-  pointer-events: none;
-}
-
-/* Zemin havuzu: temas gölgesi + yumuşak ışık birikintisi.
-   Düzlem profile yaklaşırken (--flat) daralır → ağırlık hissi. */
+/* Zemin havuzu: temas gölgesi + yumuşak ışık birikintisi. */
 .vp-pool {
   position: absolute;
   left: 50%; bottom: -6%;
   width: 92%; height: 15%;
-  transform: translateX(-50%) scaleX(var(--flat, 1));
+  transform: translateX(-50%);
   background: radial-gradient(ellipse at center,
     rgba(29, 46, 34, .42), rgba(29, 46, 34, .16) 42%, transparent 72%);
   filter: blur(7px);
@@ -801,13 +848,8 @@ a:focus-visible, button:focus-visible {
   pointer-events: none;
 }
 
-/* Canvas okunamadığında (tainted) fon multiply ile eritilir;
-   bu modda gölge doğru görünmeyeceği için gizlenir. */
-.vp-card.is-raw .vp-face img { mix-blend-mode: multiply; }
-.vp-card.is-raw .vp-pool { display: none; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .vp-card.is-active .vp-shot { animation: vpFloat 6s ease-in-out infinite; }
+  .vp-card.is-active .vp-canvas { animation: vpFloat 6s ease-in-out infinite; }
 }
 @keyframes vpFloat {
   0%, 100% { transform: translateY(0); }
@@ -1058,77 +1100,101 @@ a:focus-visible, button:focus-visible {
 /* Kart 5px kalkarken çizgi komşusundan kopmasın diye ters öteleme */
 .step:hover::after { transform: translateY(5px); }
 
-/* ---------- 4.7 Sosyal kanıt placeholder ---------- */
-.social-proof {
+/* ---------- 4.7 Ekipten kareler (sonsuz şerit) ---------- */
+.ekip-kareler {
   padding-top: clamp(48px, 6vw, 80px);
-  padding-bottom: clamp(48px, 6vw, 80px);   /* eskiden 0 — iletişime yapışıyordu */
+  padding-bottom: clamp(56px, 7vw, 96px);
+  overflow: hidden;                      /* şerit sayfayı yatay kaydırmasın */
 }
-/* Kesikli çerçeve tek başına "bozuk/eksik" sinyali veriyordu.
-   Düz kenar + dolgu + tipografik tırnak → "bitmemiş" değil "ayrılmış". */
-.soon-card {
-  position: relative;
-  text-align: center;
-  padding: clamp(44px, 6vw, 68px) clamp(24px, 4vw, 56px);
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(201, 161, 92, .10), transparent 70%),
-    var(--cream-soft);
+.ekip-intro {
+  margin-top: 14px;
+  max-width: 56ch;
   color: var(--ink-soft);
   font-family: var(--font-serif);
   font-style: italic;
-  font-size: clamp(17px, 2.2vw, 21px);
+  font-size: clamp(16px, 2vw, 19px);
+}
+
+/* Şerit container: iki yandan krem maske ile fotoğraflar sayfaya karışarak biter.
+   mask-image tarayıcı desteklemezse sadece maske düşer, akış aynı kalır. */
+.ekip-serit {
+  margin-top: clamp(28px, 4vw, 44px);
+  position: relative;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ekip-serit-track {
+  display: flex;
+  width: max-content;
+  gap: clamp(16px, 2vw, 28px);
+  will-change: transform;
+}
+.ekip-serit-grup {
+  display: flex;
+  gap: clamp(16px, 2vw, 28px);
+}
+/* İki özdeş grup yan yana; %50 kaydırma tam bir grup demek → dikişsiz döngü.
+   Süre uzun tutuldu: akış "kayan galeri" değil, sakin bir sürüklenme olsun. */
+@media (prefers-reduced-motion: no-preference) {
+  .ekip-serit-track { animation: ekipKay 70s linear infinite; }
+  .ekip-serit:hover .ekip-serit-track,
+  .ekip-serit:focus-within .ekip-serit-track { animation-play-state: paused; }
+}
+@keyframes ekipKay {
+  from { transform: translate3d(0, 0, 0); }
+  /* gap kadar fazla kaydırılır, yoksa her turda bir boşluk kadar zıplar */
+  to   { transform: translate3d(calc(-50% - clamp(16px, 2vw, 28px) / 2), 0, 0); }
+}
+
+/* Kart: krem paspartu + ince altın hairline + yumuşak gölge → çerçeveli baskı hissi */
+.ekip-kare {
+  flex: 0 0 auto;
+  width: clamp(180px, 22vw, 260px);
+  padding: clamp(8px, 1vw, 12px);
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  box-shadow: var(--shadow-md);
+  transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.ekip-kare picture {
+  display: block;
+  position: relative;
+  border-radius: calc(var(--r-sm) - 6px);
   overflow: hidden;
 }
-/* Dev tırnak glifi — yeni varlık değil, saf tipografi. Dekoratif:
-   metin değil, bu yüzden kontrast kuralının dışında. */
-.soon-card::before {
-  content: '\201C';
-  position: absolute; top: -.34em; left: 50%;
-  transform: translateX(-50%);
-  font-family: var(--font-serif);
-  font-size: clamp(96px, 14vw, 150px);
-  line-height: 1;
-  color: var(--gold-soft);
-  opacity: .18;
+/* Fotoğrafın üstüne çok hafif altın sıcaklık — WhatsApp karelerinin
+   soğuk/mavi tonunu krem zeminle aynı ailede tutar. */
+.ekip-kare picture::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(201, 161, 92, .10), rgba(46, 75, 56, .10));
+  mix-blend-mode: multiply;
+  opacity: .55;
   pointer-events: none;
 }
-/* Altta soluklaşan altın hairline — "devamı gelecek" hissi */
-.soon-card::after {
-  content: '';
-  position: absolute; left: 12%; right: 12%; bottom: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+.ekip-kare img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  height: auto;
+  object-fit: cover;
+  filter: saturate(1.02) contrast(1.02);
 }
-.soon-badge {
-  display: inline-block;
-  font-family: var(--font-sans);
-  font-style: normal;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .16em;
-  color: var(--gold-ink);
-  border: 1px solid var(--gold-soft);
-  border-radius: var(--r-pill);
-  padding: 6px 16px 6px 30px;
-  margin-bottom: 16px;
-  position: relative;
+.ekip-kare:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
 }
-/* Nabız atan nokta: "aktif olarak bekleniyor" sinyali */
-.soon-badge::before {
-  content: '';
-  position: absolute; left: 14px; top: 50%;
-  width: 6px; height: 6px; margin-top: -3px;
-  border-radius: 50%;
-  background: var(--gold-ink);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .soon-badge::before { animation: soonPulse 2.4s ease-in-out infinite; }
-}
-@keyframes soonPulse {
-  0%, 100% { transform: scale(1);   opacity: 1; }
-  50%      { transform: scale(1.6); opacity: .45; }
+/* Şeritte hafif ritim: tek/çift kartlar birbirine göre kaydırılıp
+   düz bir bant yerine editoryal bir dizilim oluşturur. */
+.ekip-kare:nth-child(odd)  { transform: translateY(10px); }
+.ekip-kare:nth-child(odd):hover { transform: translateY(4px); }
+
+@media (max-width: 640px) {
+  .ekip-kare { width: 60vw; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ekip-serit-track { animation-duration: 48s; }
+  }
 }
 
 /* ---------- 4.8 İletişim ---------- */
@@ -1393,11 +1459,42 @@ a:focus-visible, button:focus-visible {
 
   .category-grid { grid-template-columns: 1fr; }
 
-  /* Mobilde WA butonu tam genişlik alt bar */
+  /* Mobilde WA butonu tam genişlik alt bar.
+     safe-area: iPhone'un ana ekran çubuğu butonun üstüne binmesin. */
   .wa-float {
-    right: 12px; left: 12px; bottom: 12px;
+    right: 12px; left: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     justify-content: center;
     padding: 16px;
   }
+
+  /* Vitrin mobilde tek sütuna indiğinde kutu daralıyor; şişe kutunun içinde
+     kaybolmasın diye kutu biraz uzatılır, kart payı artırılır. */
+  .vitrin-visual { aspect-ratio: 1 / 1.28; }
+  .vp-card { height: 90%; max-width: 78%; }
+
+  /* Hakkımda: fotoğraf ve metin tek sütunda, fotoğraf ortalanır */
+  .about-photo { margin-left: auto; margin-right: auto; }
+  .about-timeline { padding-left: 14px; }
+  .about-timeline li { gap: 10px; }
+
+  /* Ekip şeridi kenarlardan taşmasın, maske daralır */
+  .ekip-serit {
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent);
+  }
+}
+
+/* Çok dar ekranlar (≤380px): tipografi ve kutu payları bir kademe küçülür */
+@media (max-width: 380px) {
+  .brand-name { font-size: 19px; }
+  .brand-sub { font-size: 10px; letter-spacing: .10em; }
+  /* 320 px'de marka alt satırı menü düğmesine değiyordu. "Ersağ" zaten
+     solundaki logoda yazıyor, "Müdürü" de bağlamdan anlaşılıyor —
+     dar ekranda ikisi de düşer. */
+  .brand-sub-long { display: none; }
+  .stat-cards { grid-template-columns: 1fr; }
+  .stat-card:last-child { grid-column: auto; }
+  .ekip-kare { width: 66vw; }
 }
 

@@ -10,62 +10,96 @@ Statik HTML + CSS + vanilla JS + Three.js (r128, CDN üzerinden lazy-load).
 | `index.html` | Tüm sayfa içeriği ve bölümler |
 | `styles.css` | Tasarım sistemi (krem / yosun yeşili / altın paleti, Fraunces + Figtree) |
 | `main.js` | Scroll animasyonları, mobil menü, form, ürün vitrini, lazy-load hero 3D |
+| `tools/prep_urun.py` | Ürün fotoğrafından silindirik doku + yarıçap profili üretir |
+| `tools/prep_foto.py` | Ekip kareleri ve portre için web varlıklarını üretir |
+| `kaynak-urun-fotolari/` | İşlenmemiş ürün fotoğrafları (siteye sunulmaz) |
 
 ## Yayına almadan önce doldurulması GEREKEN alanlar
 
 Tüm yer tutucular `{{TODO: ...}}` formatındadır — `index.html` içinde `TODO` araması yapın:
 
-1. **WhatsApp numarası** — 4 yerde `https://wa.me/{{TODO:90XXXXXXXXXX}}` geçiyor
+1. ~~WhatsApp numarası~~ — tamam: 4 yerde `https://wa.me/905057858574`
    (hero, vitrin, iletişim kanalı, yüzen buton). Format: ülke kodu + numara,
-   başında `+` veya `0` OLMADAN. Örn: `https://wa.me/905321234567`
-2. **Telefon numarası** — iletişim bölümündeki `tel:` linki ve görünen metin.
+   başında `+` veya `0` OLMADAN.
+2. ~~Telefon numarası~~ — tamam: `tel:+905057858574`, görünen metin `0505 785 85 74`.
 3. **Instagram** — profil linki ve kullanıcı adı (yoksa o kanal bloğunu silin).
-4. **Portre fotoğrafı** — "Hakkımda" bölümündeki `.photo-placeholder` div'ini
-   gerçek `<img>` ile değiştirin. Önerilen: 4:5 oran, min. 800×1000 px, WebP,
-   `width`/`height` attribute'ları mutlaka ekli (CLS için).
-5. **Kişisel hikaye** — "Hakkımda" bölümündeki alıntı metni Esra Akıncı'nın
-   kendi ağzından gerçek hikayesiyle değiştirin. Uydurma detay yazmayın.
-6. **İstatistikler** — `{{TODO: X}} yıl` deneyim ve `{{TODO: X}}+ kişi` ekip
-   büyüklüğü gerçek rakamlarla doldurulacak.
-7. **Sosyal kanıt** — "Yakında" kartını, izinli gerçek ekip üyesi görüşleriyle
-   değiştirin (ya da bölümü olduğu gibi bırakın/silin).
+4. ~~Portre fotoğrafı~~ — tamam: `images/esra-portre.webp` (4:5, 1000×1250).
+5. ~~Kişisel hikaye~~ — tamam: "Hakkımda" bölümü gerçek hikaye, kariyer
+   çizelgesi ve Çiğli Üst Büro anlatımıyla dolduruldu.
+6. ~~İstatistikler~~ — tamam: 2013'ten beri · 200.000+ kişi · Çiğli Üst Büro.
+7. ~~Sosyal kanıt~~ — "Yakında" kartı kaldırıldı; yerine "Ekipten kareler"
+   sonsuz foto şeridi geldi (`images/ekip/`).
 
-## Ürün görselleri (`images/` klasörü)
+## Ürün görselleri — dönme cismi vitrini
 
-Vitrindeki 3 ürün, kullanıcının kendi çektiği fotoğraflardır. Kod her ürünün
-**tüm açı karelerini** dönüş sırasına göre (ön → yan → arka) kullanır:
+Şişe bir **dönme cismi** (solid of revolution): her yatay kesiti bir daire.
+Vitrin bu yüzden dönen bir fotoğraf değil, canvas'ta satır satır çizilen katı
+bir cisimdir. Ekrandaki x konumu yüzey açısına çevrilir (θ = asin(x/r)), dokudan
+o açının rengi okunur, üstüne ışık hesabı bindirilir. Dönüş = dokunun açı kayması.
 
-| Ürün | Kareler |
+**Varlıklar** (`images/urun/`, `tools/prep_urun.py` üretir):
+
+| Dosya | İçerik |
 |---|---|
-| Kalsiyum · Magnezyum · Çinko · D Vit. | `urun1_1` → `_2` → `_3` → `_4` |
-| Glukozamin Kondroitin MSM | `urun2_1` → `_2` → `_3` → `_4` |
-| Akgünlük (Boswellia Serrata) | `urun3_1` → `_2` → `_3` |
+| `urunN-wrap.webp` | 360°'ye açılmış yüzey dokusu (1024 px = tam tur) |
+| `urunN.json` | satır başına yarıçap profili, kapak aralığı, ışık açısı, ad, tint |
+| `urunN-still.webp` | 0°'de render edilmiş sabit görsel (canvas okunamazsa yedek) |
 
-Kare sayısı ürüne göre değişebilir; kod diziyi olduğu gibi döner ve başa sarar.
+**Üretim:**
 
-Yüklenirken her fotoğrafa tek seferlik bir hazırlık uygulanır:
+```
+py tools/prep_urun.py --preview
+```
 
-1. Beyaz stüdyo fonu kenardan flood fill ile kesilir. Kenar pikselleri
-   parlaklıkla orantılı kısmi şeffaflık alır → tırtıklı olmayan temiz kesim.
-2. Ürün, alpha sınır kutusuna kırpılır → ürünler vitrinde tutarlı çerçevelenir.
-3. Sonuç bir blob URL olarak `<img>`e verilir; **kaynak çözünürlük korunur.**
+Kaynak fotoğraflar `kaynak-urun-fotolari/` klasöründe durur (siteye
+sunulmaz). Betik sırayla: beyaz dengesi (kapaktan gri-dünya), medyan ile
+gürültü/toz temizliği, alfa kenarındaki gri halenin aşındırılması, şişenin
+dikleştirilmesi (merkez çizgisine doğru fit), simetrik yarıçap profili,
+silindirik açma ve etiketin ulaşmadığı arka yayın düz cam olarak üretilmesi.
+`--preview` 0/45/90/135/180° örneklerini `%TEMP%/urun_preview.png` dosyasına
+yazar — değişiklikten sonra göz kontrolü için.
 
-Yeni ürün eklemek için `main.js` içindeki `products` dizisine `{ name, tint,
-frames }` ekleyin (`tint`, ürünün ardındaki ışık halesinin `r, g, b` değeri;
-`frames`, dönüş sırasına dizilmiş fotoğraf yolları).
+**Neden yalnızca ön kare:** ikinci kareyi korelasyonla hizalayıp harmanlamak
+denendi, açı kestirimi güvenilir çıkmadı ve etiket üst üste binip hayalet yazı
+oluşturdu. Etiket zaten ~140°'lik yayı dolduruyor. Arka etiket kareleri
+(`_3`, `_4`) hiç kullanılmıyor: yoğun mevzuat yazısı vitrinde amatör duruyordu.
 
-Notlar:
+**Gölgelendirme** yalnızca θ'ya bağlı (dönüş açısına değil), bu yüzden tek
+seferlik LUT'a alınır; kare başına iş doku okuması + üç çarpmadır. Cam mat,
+kapak metalik parlar; silüet kenarında kısmi kapsama ile tırtıksız alfa.
 
-- `ürün*` adlı orijinal dosyalar silinebilir; site yalnızca ASCII adlı
-  kopyaları kullanır.
-- Daha akıcı bir dönüş istenirse çözüm daha fazla kare çekmek: eşit açı
-  aralıklarıyla (ör. 45°'de bir, 8 kare) çekilen bir set dönüşü belirgin
-  şekilde yumuşatır. Kod kare sayısından bağımsız çalışır.
+Yeni ürün eklemek için: fotoğrafı `kaynak-urun-fotolari/` içine koyun,
+`tools/prep_urun.py` içindeki `PRODUCTS` listesine `{id, name, tint, frames}`
+ekleyin, betiği çalıştırın, `main.js` içindeki `SOURCES` dizisine yeni JSON
+yolunu yazın.
 - Fotoğraf zaten şeffaf PNG ise fon kesme adımı atlanır.
 - Tarayıcı canvas'ı okuyamazsa (ör. siteyi `file://` ile açarsanız görseller
   canvas'ı "tainted" yapar), ürün `mix-blend-mode: multiply` ile gösterilir —
   fon yine erir, yalnızca yansıma ve gölge devre dışı kalır. **Bu yüzden
   siteyi test ederken bir HTTP sunucusu kullanın**, dosyayı çift tıklamayın.
+
+## Mobil
+
+Tek kırılım noktası yok, üç kademe var: **960px** (ızgaralar tek sütuna iner),
+**720px** (menü hamburger'a döner, WhatsApp yüzen butonu tam genişlik alt bara
+dönüşür) ve **380px** (tipografi bir kademe küçülür).
+
+Mobile özgü kararlar:
+
+- Hero yüksekliği `100svh` — `100vh` mobil tarayıcıların adres çubuğu
+  açılıp kapanırken sayfayı zıplatıyor.
+- WhatsApp alt barı `env(safe-area-inset-bottom)` kadar yukarıda durur;
+  iPhone'un ana ekran çubuğu üstüne binmez. Footer'da 120px alt boşluk var,
+  son satırlar barın altında kalmaz.
+- Marka alt satırı 380px altında kısalır (`.brand-sub-long` gizlenir):
+  "Ersağ" zaten solundaki logoda yazıyor. 320px'de menü düğmesiyle çakışıyordu.
+- Vitrinde dokunmatik yön ayrımı var: parmak dikeyde gidiyorsa sayfa kayar,
+  şişe dönmez. Yön ilk 6 pikselde bir kez belirlenir.
+- Görsel ölçüleri ekranda kapladıkları alana göre: ekip kareleri 640px
+  (en fazla 260 CSS px'te görünüyor), portre 600 + 1000px `srcset` ile.
+  Ekip şeridi 1.7MB'den 836KB'ye indi.
+- Tüm dokunma hedefleri en az 44×44px, form alanları 17px (iOS'ta odaklanınca
+  sayfayı yakınlaştırmaz).
 
 ## Bilinçli olarak eklenmeyenler
 

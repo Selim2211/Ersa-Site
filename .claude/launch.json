@@ -1,11 +1,6 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {
-      "name": "ersag-site",
-      "runtimeExecutable": "npx",
-      "runtimeArgs": ["-y", "serve", "-l", "4173", "."],
-      "port": 4173
-    }
+    { "name": "site", "runtimeExecutable": "py", "runtimeArgs": ["-m", "http.server", "4321"], "port": 4321 }
   ]
 }

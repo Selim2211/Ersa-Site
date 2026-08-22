@@ -36,8 +36,16 @@
   <header class="site-header" id="top">
     <div class="header-inner">
       <a href="#top" class="brand">
-        <span class="brand-name">Esra Akıncı</span>
-        <span class="brand-sub">Ersağ · Çiğli Büro Müdürü</span>
+        <span class="brand-mark">
+          <img src="images/logo-ersag.png" alt="Ersağ" width="407" height="320" decoding="async">
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Esra Akıncı</span>
+          <span class="brand-sub"><i class="brand-sub-long">Ersağ · </i>Çiğli Üst Büro<i class="brand-sub-long"> Müdürü</i></span>
+        </span>
+        <span class="brand-mark">
+          <img src="images/logo-cigli.png" alt="İzmir Çiğli Büro" width="324" height="320" decoding="async">
+        </span>
       </a>
       <nav class="main-nav" aria-label="Ana menü">
         <a href="#hakkimda">Hakkımda</a>
@@ -82,7 +90,7 @@
           network marketing ile <em>geleceğinize</em> yatırım yapın.
         </p>
         <div class="hero-actions reveal d4">
-          <a class="btn btn-primary" href="https://wa.me/905433743060" target="_blank" rel="noopener">
+          <a class="btn btn-primary" href="https://wa.me/905057858574" target="_blank" rel="noopener">
             <svg width="20" height="20" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
             WhatsApp'tan Ulaşın
           </a>
@@ -114,42 +122,74 @@
 
         <div class="about-grid">
           <figure class="about-photo reveal">
-            <!-- {{TODO: Esra Akıncı'nın profesyonel portre fotoğrafını buraya ekleyin.
-                 Önerilen: 4:5 oran, min 800x1000px, WebP formatı, sıcak/doğal ışık.}} -->
-            <div class="photo-placeholder" role="img" aria-label="Esra Akıncı portre fotoğrafı için yer tutucu">
-              <svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.2" aria-hidden="true">
-                <circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>
-              </svg>
-              <span>Fotoğraf alanı<br><small>{{TODO: portre ekleyin}}</small></span>
-            </div>
-            <figcaption class="photo-caption">Esra Akıncı — Çiğli, İzmir</figcaption>
+            <picture>
+              <!-- Mobilde fotoğraf ~340 CSS px genişlikte duruyor; 600 px'lik
+                   varyant 2x ekranda bile yeterli, veriyi yarıya indiriyor. -->
+              <source type="image/webp" sizes="(max-width: 720px) 88vw, 434px"
+                      srcset="images/esra-portre-sm.webp 600w, images/esra-portre.webp 1000w">
+              <img src="images/esra-portre.jpg" alt="Esra Akıncı — Ersağ İzmir Çiğli Üst Büro Müdürü"
+                   sizes="(max-width: 720px) 88vw, 434px"
+                   srcset="images/esra-portre-sm.jpg 600w, images/esra-portre.jpg 1000w"
+                   width="1000" height="1250" decoding="async">
+            </picture>
+            <figcaption class="photo-caption">Esra Akıncı — Çiğli Üst Büro, İzmir</figcaption>
           </figure>
 
           <div class="about-body">
             <p class="about-story reveal">
-              <!-- {{TODO: Aşağıdaki metni Esra Akıncı'nın gerçek, birinci ağızdan hikayesiyle değiştirin.
-                   Uydurma biyografik detay eklemeyin.}} -->
-              “{{TODO: Buraya Esra Akıncı'nın kendi cümleleriyle kısa hikayesi gelecek —
-              bu işe nasıl başladığı, onu ne motive ettiği ve ekibine nasıl destek olduğu.
-              2-3 samimi paragraf idealdir.}}”
+              “Bir anne yüreğiyle başlayan, global bir başarı hikayesi.”
+            </p>
+            <p class="reveal">
+              2013 yılında hayatımı, ailemi ve geleceğimi değiştiren dönüm noktasına adım attım.
+              Ersağ ailesiyle tanışmam, bir anne olarak evladımın astım ve egzama rahatsızlığına
+              doğal bir çözüm arayışımla başladı. Kimyasallardan uzak, doğa dostu ürünleri evimizde
+              kullanmaya başladıktan kısa süre sonra aldığımız olumlu sonuçlar bendeki ilk kıvılcımı
+              yaktı. Şifasını bizzat tecrübe ettiğim bu ürünleri önce sevdiklerimle, ardından
+              çevremle paylaşmaya başladım.
+            </p>
+            <p class="reveal">
+              Tamamen samimiyet ve güvenle başlayan bu yolculuk, kısa sürede bir girişimcilik
+              hikayesine dönüştü.
+            </p>
+
+            <ol class="about-timeline reveal">
+              <li><span class="tl-year">2013</span><span class="tl-text">Ersağ ailesine katılım</span></li>
+              <li><span class="tl-year">2014</span><span class="tl-text">Bronz Öncü kariyeri</span></li>
+              <li><span class="tl-year">2016</span><span class="tl-text">Gümüş Öncü kariyeri</span></li>
+              <li><span class="tl-year">2018</span><span class="tl-text">İzmir Çiğli Büro Müdürü</span></li>
+            </ol>
+
+            <h3 class="about-sub reveal">İzmir Çiğli Büromuz ve sınırları aşan vizyon</h3>
+            <p class="reveal">
+              2018'de üstlendiğim İzmir Çiğli Üst Büro Müdürlüğü görevimle birlikte, şirketimizin
+              açtığı ofisimizde ekibimizi ağırlıyor, eğitimlerimizi düzenliyor ve danışanlarımıza
+              birebir rehberlik ediyoruz. İşimizi hem bu güçlü fiziki merkezimizden hem de dijital
+              kanallar üzerinden profesyonelce yürütüyoruz.
+            </p>
+            <p class="reveal">
+              Bugün arkamda 200.000 kişiyi aşan kocaman bir aile var. Ersağ'ın uluslararası yapısı
+              sayesinde işimizi Türkiye ile sınırlı tutmadık: ilk büyük icraatımız olarak Ersağ
+              kalitesini Ukrayna'ya taşıdık ve orada hızla büyüdük. Yetiştirdiğim liderler sayesinde
+              bugün ekibimde <strong>Ukrayna Bölge Müdürü</strong>, <strong>Azerbaycan Büro Müdürü</strong>
+              ve <strong>İzmir Mavişehir Büro Müdürü</strong> olmak üzere üç lider, uluslararası ve
+              yerel düzeyde görev yapıyor.
             </p>
             <p class="about-note reveal">
-              Ersağ Çiğli ofisinde büro müdürü olarak hem ürün danışmanlığı yapıyor
-              hem de kendi işini kurmak isteyenlere yol arkadaşlığı ediyorum.
-              Sorularınız için bir mesaj kadar yakınım.
+              Ersağ Çiğli Üst Büro'da hem ürün danışmanlığı yapıyor hem de kendi işini kurmak
+              isteyenlere yol arkadaşlığı ediyorum. Sorularınız için bir mesaj kadar yakınım.
             </p>
 
             <div class="stat-cards">
               <div class="stat-card reveal">
-                <span class="stat-value">{{TODO: X}} yıl</span>
+                <span class="stat-value">2013'ten beri</span>
                 <span class="stat-label">Ersağ deneyimi</span>
               </div>
               <div class="stat-card reveal d1">
-                <span class="stat-value">{{TODO: X}}+ kişi</span>
+                <span class="stat-value">200.000+ kişi</span>
                 <span class="stat-label">Ekip büyüklüğü</span>
               </div>
               <div class="stat-card reveal d2">
-                <span class="stat-value">Çiğli</span>
+                <span class="stat-value">Çiğli Üst Büro</span>
                 <span class="stat-label">Büro Müdürü — İzmir</span>
               </div>
             </div>
@@ -245,7 +285,7 @@
             <li class="reveal d1">Yerli üretim, izlenebilir tedarik</li>
             <li class="reveal d2">Geniş ürün yelpazesi ve düzenli yeni ürünler</li>
           </ul>
-          <a class="btn btn-primary reveal d3" href="https://wa.me/905433743060" target="_blank" rel="noopener">Ürünler Hakkında Soru Sorun</a>
+          <a class="btn btn-primary reveal d3" href="https://wa.me/905057858574" target="_blank" rel="noopener">Ürünler Hakkında Soru Sorun</a>
 
           <p class="legal-note reveal d4">
             Gıda takviyeleri ilaç değildir; hastalıkların önlenmesi veya tedavi edilmesi
@@ -339,18 +379,166 @@
       </div>
     </section>
 
-    <!-- ============ 4.7 SOSYAL KANIT (PLACEHOLDER) ============ -->
-    <section class="section social-proof" id="gorusler">
+    <!-- ============ 4.7 EKİPTEN KARELER ============ -->
+    <section class="section ekip-kareler" id="gorusler">
       <div class="container">
         <div class="section-head reveal">
           <span class="section-no">06</span>
-          <h2 class="section-title">Ekipten <em>sesler</em></h2>
+          <h2 class="section-title">Ekipten <em>kareler</em></h2>
         </div>
-        <div class="soon-card reveal">
-          <span class="soon-badge">Yakında</span>
-          <p>Ekip üyelerimizden görüşler bu bölümde yer alacak.</p>
-          <!-- {{TODO: Gerçek ekip üyesi görüşleri (isim + izinli fotoğraf + kısa alıntı) hazır olduğunda
-               bu placeholder'ı gerçek referans kartlarıyla değiştirin. Uydurma yorum eklemeyin.}} -->
+        <p class="ekip-intro reveal">
+          Eğitimler, ödül geceleri, buluşmalar — birlikte büyürken biriken anlar.
+        </p>
+      </div>
+
+      <!-- Şerit: iki özdeş kopya yan yana; CSS ile %50 kaydırılıp sonsuz döner.
+           İkinci kopya ekran okuyucular için gizli. -->
+      <div class="ekip-serit" role="region" aria-label="Ekip fotoğrafları">
+        <div class="ekip-serit-track">
+          <div class="ekip-serit-grup">
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-01.webp" type="image/webp">
+                <img src="images/ekip/ekip-01.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-02.webp" type="image/webp">
+                <img src="images/ekip/ekip-02.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-03.webp" type="image/webp">
+                <img src="images/ekip/ekip-03.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-04.webp" type="image/webp">
+                <img src="images/ekip/ekip-04.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-05.webp" type="image/webp">
+                <img src="images/ekip/ekip-05.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-06.webp" type="image/webp">
+                <img src="images/ekip/ekip-06.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-07.webp" type="image/webp">
+                <img src="images/ekip/ekip-07.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-08.webp" type="image/webp">
+                <img src="images/ekip/ekip-08.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-09.webp" type="image/webp">
+                <img src="images/ekip/ekip-09.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-10.webp" type="image/webp">
+                <img src="images/ekip/ekip-10.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+          </div>
+          <div class="ekip-serit-grup" aria-hidden="true">
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-01.webp" type="image/webp">
+                <img src="images/ekip/ekip-01.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-02.webp" type="image/webp">
+                <img src="images/ekip/ekip-02.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-03.webp" type="image/webp">
+                <img src="images/ekip/ekip-03.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-04.webp" type="image/webp">
+                <img src="images/ekip/ekip-04.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-05.webp" type="image/webp">
+                <img src="images/ekip/ekip-05.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-06.webp" type="image/webp">
+                <img src="images/ekip/ekip-06.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-07.webp" type="image/webp">
+                <img src="images/ekip/ekip-07.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-08.webp" type="image/webp">
+                <img src="images/ekip/ekip-08.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-09.webp" type="image/webp">
+                <img src="images/ekip/ekip-09.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+            <figure class="ekip-kare">
+              <picture>
+                <source srcset="images/ekip/ekip-10.webp" type="image/webp">
+                <img src="images/ekip/ekip-10.jpg" alt="Ersağ ekibinden bir kare"
+                     width="640" height="800" decoding="async" loading="lazy">
+              </picture>
+            </figure>
+          </div>
         </div>
       </div>
     </section>
@@ -370,13 +558,13 @@
             </p>
 
             <div class="contact-channels">
-              <a class="channel reveal" href="https://wa.me/905433743060" target="_blank" rel="noopener">
+              <a class="channel reveal" href="https://wa.me/905057858574" target="_blank" rel="noopener">
                 <svg width="22" height="22" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
-                <div><strong>WhatsApp</strong><span>0 543 374 30 60</span></div>
+                <div><strong>WhatsApp</strong><span>0505 785 85 74</span></div>
               </a>
-              <a class="channel reveal d1" href="tel:{{TODO:+90XXXXXXXXXX}}">
+              <a class="channel reveal d1" href="tel:+905057858574">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-                <div><strong>Telefon</strong><span>0 543 374 30 60</span></div>
+                <div><strong>Telefon</strong><span>0505 785 85 74</span></div>
               </a>
               <a class="channel reveal d2" href="{{TODO: https://instagram.com/kullaniciadi}}" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
@@ -433,7 +621,7 @@
   </footer>
 
   <!-- Yüzen WhatsApp butonu (mobilde alt sabit bar) -->
-  <a class="wa-float" href="https://wa.me/905433743060" target="_blank" rel="noopener" aria-label="WhatsApp'tan mesaj gönder">
+  <a class="wa-float" href="https://wa.me/905057858574" target="_blank" rel="noopener" aria-label="WhatsApp'tan mesaj gönder">
     <svg width="22" height="22" fill="currentColor" aria-hidden="true"><use href="#ico-wa"/></svg>
     <span>WhatsApp'tan Yazın</span>
   </a>
