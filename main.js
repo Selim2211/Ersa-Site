@@ -18,6 +18,17 @@
 
   document.addEventListener('click', function (e) { if (!e.target.closest('.bar')) setMenu(false); });
 
+  /* Aileye katıl: Ersağ'ın kayıt sayfasına gitmeden önce ne ile karşılaşılacağını anlatır.
+     JS ya da <dialog> yoksa düğme doğrudan kayıt sayfasını açar. */
+  var invite = $('.invite');
+  $('.join').addEventListener('click', function (e) {
+    if (!invite.showModal || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault(); setMenu(false); invite.showModal();
+  });
+  invite.addEventListener('click', function (e) {
+    if (e.target === invite || e.target.closest('.invite-x, .invite-go')) invite.close();
+  });
+
   /* Menüde bulunulan bölümü işaretle */
   var links = [].slice.call(menu.querySelectorAll('a')), marks = links.map(function (a) { return $(a.getAttribute('href')); });
   function mark() {

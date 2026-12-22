@@ -273,11 +273,12 @@ async function start() {
   canvas.addEventListener('webglcontextlost', () => { cancelAnimationFrame(raf); fallback(); });
 
   /* index.html#still: images/3b/ içindeki sabit görselleri üretmek için tek şişe karesi */
-  if (location.hash === '#still') window.stillOf = i => {
+  if (location.hash === '#still') window.stillOf = (i, part) => {           // part: 'body' | 'cap' | boş (tamamı)
     cancelAnimationFrame(raf);
     renderer.setPixelRatio(1); renderer.setSize(700, 1200, false); camera.aspect = 7 / 12; camera.updateProjectionMatrix();
     caps.visible = false;
-    bottles.forEach((b, n) => { b.visible = n === i; b.position.set(0, 0, 0); b.rotation.set(.07, 0, 0); b.scale.setScalar(1.6); b.userData.spin.rotation.y = -.12; });
+    bottles.forEach((b, n) => { b.visible = n === i; b.position.set(0, 0, 0); b.rotation.set(.07, 0, 0); b.scale.setScalar(1.6); b.userData.spin.rotation.y = -.12;
+      b.userData.spin.children.forEach(c => { c.visible = !part || (c === b.userData.cap) === (part === 'cap'); }); });
     renderer.render(scene, camera);
     return canvas.toDataURL('image/webp', .9);
   };

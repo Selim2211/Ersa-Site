@@ -41,13 +41,79 @@ h3 { font-size: clamp(28px, 2.6vw, 42px); font-weight: 800; line-height: 1; }
 .menu { display: flex; align-items: center; gap: 2px; }
 .menu a { display: flex; align-items: center; height: 52px; padding: 0 17px; border-radius: 13px; font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .2s ease; }
 .menu a[aria-current] { background: var(--mist); }
-.menu .menu-cta, .menu .menu-cta[aria-current] { margin-left: 8px; padding: 0 24px; background: var(--ink); color: #fff; font-weight: 700; }
-@media (hover: hover) { .menu a:not(.menu-cta):hover { background: var(--mist); } }
-.menu-btn { display: none; position: relative; width: 48px; height: 48px; border: 0; border-radius: 13px; background: var(--ink); cursor: pointer; }
+@media (hover: hover) { .menu a:hover { background: var(--mist); } }
+
+/* Aileye katıl: 3B Lilyum parfümü düğmeden taşar (perfume.js) */
+.join { position: relative; order: 3; flex: none; display: flex; align-items: center; height: 52px; margin-left: 8px; padding: 0 22px 0 66px; border-radius: 13px; background: var(--ink); color: #fff; font-weight: 700; font-size: 17px; text-decoration: none; white-space: nowrap; transition: transform .16s var(--out); }
+.join:active { transform: scale(.97); }
+.join-short { display: none; }
+.bar > .menu { margin-left: auto; }
+.pop { position: absolute; left: -9px; bottom: -6px; width: 84px; height: 96px; pointer-events: none; }
+.pop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pop img { position: absolute; left: 50%; bottom: 8.5%; height: 63%; width: auto; max-width: none; transform: translateX(-50%); }
+.pop.live img { visibility: hidden; }
+.menu-btn { display: none; order: 4; flex: none; position: relative; width: 48px; height: 48px; border: 0; border-radius: 13px; background: var(--ink); cursor: pointer; }
 .menu-btn i { position: absolute; left: 14px; top: 23px; width: 20px; height: 2.5px; border-radius: 2px; background: #fff; transform: translateY(-4px); transition: transform .22s var(--out); }
 .menu-btn i + i { transform: translateY(4px); }
 .menu-btn[aria-expanded="true"] i { transform: rotate(45deg); }
 .menu-btn[aria-expanded="true"] i + i { transform: rotate(-45deg); }
+
+@media (max-width: 1240px) {
+  .bar { inset-inline: 12px; padding-left: 14px; gap: 8px; }
+  .menu-btn { display: block; }
+  .menu { position: absolute; top: calc(100% + 8px); right: 0; width: min(100%, 420px); flex-direction: column; align-items: stretch; padding: 8px; border-radius: 18px; background: var(--paper); box-shadow: 0 16px 40px rgb(19 35 91 / .2); visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .22s var(--out), visibility .22s; }
+  .menu.open { visibility: visible; opacity: 1; transform: none; }
+  .menu a { height: 54px; font-size: 19px; }
+  .join { margin-left: auto; }
+}
+@media (max-width: 640px) {
+  .bar { height: 64px; padding: 0 8px 0 10px; border-radius: 18px; gap: 6px; }
+  .brand { gap: 7px; }
+  .brand-ersag { height: 32px; }
+  .brand-cigli { height: 37px; }
+  .brand-name { padding: 0 7px; font-size: 24px; }
+  .brand-name small { font-size: 12px; margin-top: 4px; }
+  .join { height: 46px; padding: 0 12px; font-size: 16px; }
+  .join .pop, .join-long { display: none; }
+  .join-short { display: inline; }
+  .menu { width: auto; left: 0; }
+  .menu-btn { width: 46px; height: 46px; }
+  .menu-btn i { left: 13px; top: 22px; }
+}
+
+/* ---- Katılmadan önce ---- */
+.invite { width: 100%; max-width: 620px; max-height: none; margin: auto; padding: 0 14px; border: 0; background: none; color: var(--ink); overflow: visible; }
+.invite::backdrop { background: rgb(19 35 91 / .62); }
+.invite-card { position: relative; max-height: calc(100dvh - 28px); padding: 40px 40px 34px; border-radius: 26px; background: var(--paper); }
+.invite .pop { left: auto; right: 18px; bottom: auto; top: -140px; width: 330px; height: 340px; }
+.invite-x { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 12px; background: var(--mist); color: inherit; cursor: pointer; }
+.invite-x svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.invite h2 { max-width: 6.4em; font-size: clamp(44px, 9vw, 64px); }
+.invite p { margin-top: 18px; }
+.invite ol { margin-top: 18px; counter-reset: n; }
+.invite li { position: relative; padding: 13px 0 13px 48px; border-top: 2px solid var(--mist); counter-increment: n; line-height: 1.4; }
+.invite li::before { content: counter(n); position: absolute; left: 4px; top: 8px; font: 900 40px/1 var(--display); color: var(--green); }
+.invite li b { display: block; }
+.invite .invite-note { margin-top: 0; padding-top: 14px; border-top: 2px solid var(--mist); font-size: 16px; color: var(--ink-soft); }
+.invite-act { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; margin-top: 20px; }
+.invite[open] { animation: rise .32s var(--out); }
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+@media (max-width: 560px) {
+  .invite-card { padding: 26px 22px 22px; }
+  .invite h2 { font-size: 42px; }
+  .invite p, .invite li { font-size: 16px; line-height: 1.4; }
+  .invite p { margin-top: 12px; } .invite ol { margin-top: 12px; }
+  .invite li { padding-block: 9px; padding-left: 40px; } .invite li::before { font-size: 34px; top: 6px; }
+  .invite .pop { width: 200px; height: 205px; right: -6px; top: -84px; }
+  .invite-act { margin-top: 14px; justify-content: center; } .invite-act .btn { width: 100%; }
+}
+/* Kısa ekran: şişe yer kaplamasın, pencere kendi içinde kaysın */
+@media (max-height: 700px), (max-width: 374px) {
+  .invite .pop { display: none; }
+  .invite-card { overflow-y: auto; }
+  .invite h2 { max-width: none; font-size: 38px; padding-right: 40px; }
+  .invite .invite-act { margin-top: 10px; gap: 2px 24px; }
+}
 
 /* ---- 3B anlatı ---- */
 .film { --bg: var(--green); --fg: #fff; display: grid; background: var(--bg); color: var(--fg); }
@@ -111,9 +177,17 @@ h3 { font-size: clamp(28px, 2.6vw, 42px); font-weight: 800; line-height: 1; }
 .story figure img { width: 100%; border-radius: 20px; }
 .story-text p { max-width: 34em; margin-top: 20px; color: var(--ink-soft); }
 .story-text h2 { margin-bottom: 36px; }
-.years { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: clamp(64px, 8vw, 120px); border-top: 2px solid var(--ink); }
-.years li { padding: 20px 16px 0 0; font-weight: 500; }
-.years b { display: block; font: 900 clamp(64px, 9.5vw, 160px)/.85 var(--display); letter-spacing: -.02em; margin-bottom: 12px; }
+/* Kariyer: koyu zeminde 3B madalyalar (medals.js) */
+.years { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 0 clamp(8px, 1.6vw, 28px); margin: clamp(64px, 8vw, 120px) calc(var(--pad) * -1) calc(var(--gap) * -1); padding: 0 var(--pad) clamp(48px, 5vw, 80px); background: var(--ink); color: #fff; overflow: hidden; }
+.years li { position: relative; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.medal { display: block; aspect-ratio: 42 / 52; max-width: 300px; margin: 0 auto; }
+.medal img { width: 100%; height: 100%; object-fit: contain; }
+.live .medal img { visibility: hidden; }
+.medal-stage { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.years li > div { text-align: center; }
+.years b { display: block; font: 900 clamp(48px, 5.8vw, 100px)/.85 var(--display); letter-spacing: -.02em; }
+.years li > div span { display: block; margin-top: 12px; font: 800 clamp(23px, 1.9vw, 32px)/1 var(--display); text-wrap: balance; color: var(--tone); }
+.is-filiz { --tone: #8fd0c3; } .is-bronz { --tone: #eba77b; } .is-gumus { --tone: #d6dde8; } .is-buro { --tone: #8fd0c3; } .is-altin { --tone: #f8cf62; }
 
 .leaders { display: grid; grid-template-columns: 6fr 5fr; background: var(--mist); align-items: center; }
 .leaders img { width: 100%; height: 100%; min-height: 60vh; max-height: 100vh; object-fit: cover; object-position: 50% 30%; }
@@ -192,18 +266,6 @@ footer { display: flex; justify-content: space-between; gap: 40px; padding: 36px
 footer p:first-child { max-width: 44em; }
 
 @media (max-width: 980px) {
-  .bar { inset-inline: 12px; height: 64px; padding: 0 8px 0 12px; border-radius: 18px; }
-  .brand { gap: 10px; }
-  .brand-ersag { height: 36px; }
-  .brand-cigli { height: 42px; }
-  .brand-name { padding: 0 10px; font-size: 26px; }
-  .brand-name small { font-size: 13px; margin-top: 4px; }
-  .menu-btn { display: block; }
-  .menu { position: absolute; top: calc(100% + 8px); left: 0; right: 0; flex-direction: column; align-items: stretch; padding: 8px; border-radius: 18px; background: var(--paper); box-shadow: 0 16px 40px rgb(19 35 91 / .2); visibility: hidden; opacity: 0; transform: translateY(-8px); transition: opacity .18s ease, transform .22s var(--out), visibility .22s; }
-  .menu.open { visibility: visible; opacity: 1; transform: none; }
-  .menu a { height: 54px; font-size: 19px; }
-  .menu .menu-cta, .menu .menu-cta[aria-current] { margin: 4px 0 0; justify-content: center; }
-
   .hero-name { font-size: min(47vw, 21.5svh); line-height: .8; padding-top: 92px; white-space: normal; }
   .hero-name span { display: block; }
   .hero-foot { height: 172px; margin-top: -172px; top: calc(100svh - 172px); flex-direction: column; justify-content: center; gap: 12px; text-align: center; }
@@ -227,8 +289,6 @@ footer p:first-child { max-width: 44em; }
 
   .catalog-head { grid-template-columns: 1fr; gap: 18px; }
   .story-top, .leaders, .company-head, .contact { grid-template-columns: minmax(0, 1fr); }
-  .years { grid-template-columns: 1fr 1fr; row-gap: 26px; }
-  .years b { font-size: 27vw; }
   .leaders img { min-height: 0; }
   .lines li { grid-template-columns: 1fr; gap: 6px; }
   .work-grid, .steps { grid-template-columns: 1fr; }
@@ -239,6 +299,11 @@ footer p:first-child { max-width: 44em; }
   footer { flex-direction: column; gap: 14px; }
 }
 @media (max-width: 759px) {
+  .years { grid-template-columns: 1fr; padding-top: 14px; padding-bottom: 34px; }
+  .years li { display: grid; grid-template-columns: 38% 1fr; gap: 18px; align-items: center; }
+  .years li > div { text-align: left; }
+  .years b { font-size: min(18vw, 84px); }
+  .years li > div span { margin-top: 8px; font-size: 26px; }
   .book canvas { height: 104vw; max-height: 74svh; }
   .book-bar { flex-wrap: wrap; justify-content: space-between; }
   #book-page { flex: 1 0 calc(100% - 130px); max-width: calc(100% - 120px); }
@@ -248,5 +313,5 @@ footer p:first-child { max-width: 44em; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-delay: 0s !important; }
 }

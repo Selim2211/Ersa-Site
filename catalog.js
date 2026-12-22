@@ -6,7 +6,9 @@ import * as THREE from 'three';
 
 const EDITION = { path: 'dosya.ersag.com.tr/upload/Media/aral%C4%B1k_katalog_tr_2026', pages: 124, ratio: 1080 / 931 };
 const direct = n => `https://${EDITION.path}/files/mobile/${n}.jpg`;
-const fast = n => `https://wsrv.nl/?url=${encodeURIComponent(direct(n))}&w=1080&output=webp&q=78`;
+const fast = (n, q = 78) => `https://wsrv.nl/?url=${encodeURIComponent(direct(n))}&w=1080&output=webp&q=${q}`;
+/* CDN, kaynağın anlık zaman aşımını hata olarak saklayabiliyor; q farkı yeni adres sayılıp yeniden denetir */
+const sources = n => [fast(n), fast(n, 79), fast(n, 80), direct(n)];
 
 const $ = s => document.querySelector(s);
 const box = $('.book'), canvas = $('#book'), slider = $('#book-page'), count = $('.book-count');
@@ -65,7 +67,8 @@ function start() {
         };
         im.onerror = fail; im.src = url;
       };
-      load(fast(e.n), () => load(direct(e.n), () => { e.state = 0; busy--; pump(); }));
+      const urls = sources(e.n), attempt = i => i < urls.length ? load(urls[i], () => attempt(i + 1)) : (e.state = 0, busy--, pump());
+      attempt(0);
     }
   }
   function trim() {                                    // bellek: en son kullanılan 26 sayfa kalır
@@ -264,7 +267,7 @@ function start() {
   zoomB.onclick = () => {                               // okumak için büyük, kaydırılabilir düz görünüm
     const a = 2 * goal, list = single ? [focus < 0 ? a : a + 1] : [a, a + 1];
     const row = dialog.querySelector('.sheet-row'); row.replaceChildren();
-    list.filter(n => n >= 1 && n <= N).forEach(n => { const im = new Image(); im.alt = `Ersağ kataloğu, sayfa ${n}`; im.onerror = () => { im.onerror = null; im.src = direct(n); }; im.src = page(n).src || fast(n); row.append(im); });
+    list.filter(n => n >= 1 && n <= N).forEach(n => { const im = new Image(); im.alt = `Ersağ kataloğu, sayfa ${n}`; const urls = sources(n); im.onerror = () => { if (urls.length) im.src = urls.shift(); }; im.src = page(n).src || urls.shift(); row.append(im); });
     dialog.showModal();
   };
   dialog.addEventListener('click', e => { if (e.target === dialog || e.target.closest('.sheet-close')) dialog.close(); });

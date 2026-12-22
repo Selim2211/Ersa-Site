@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Sofia+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=5">
+  <link rel="stylesheet" href="styles.css?v=6">
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
   </script>
@@ -33,6 +33,7 @@
       <span class="brand-name">Esra Akıncı<small>Çiğli Üst Büro</small></span>
       <img class="brand-cigli" src="images/logo-cigli.webp" alt="İzmir Çiğli Büro" width="743" height="733">
     </a>
+    <a class="join" href="https://www.ersag.com.tr/account.asp?mod=myaccount&amp;sub=edit&amp;action=register&amp;p=1&amp;red=&amp;sponsor=611566" target="_blank" rel="noopener" aria-haspopup="dialog"><span class="pop" aria-hidden="true"><img src="images/3b/lilyum.webp" alt=""></span><span class="join-long">Aileye katıl</span><span class="join-short">Katıl</span></a>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menüyü aç"><i></i><i></i></button>
     <nav class="menu" id="menu" aria-label="Ana menü">
       <a href="#urunler">Ürünler</a>
@@ -40,7 +41,7 @@
       <a href="#ersag">Ersağ</a>
       <a href="#katalog">Katalog</a>
       <a href="#firsat">İş fırsatı</a>
-      <a href="#iletisim" class="menu-cta">İletişim</a>
+      <a href="#iletisim">İletişim</a>
     </nav>
   </header>
 
@@ -139,11 +140,12 @@
           <p>Bugün Çiğli'deki ofisimizde ekibimizi ağırlıyor, eğitimlerimizi düzenliyor ve danışanlarımıza birebir rehberlik ediyoruz.</p>
         </div>
       </div>
-      <ol class="years">
-        <li><b>2013</b>Ersağ ailesine katılım</li>
-        <li><b>2014</b>Bronz Öncü</li>
-        <li><b>2016</b>Gümüş Öncü</li>
-        <li><b>2018</b>İzmir Çiğli Büro Müdürü</li>
+      <ol class="years" aria-label="Kariyer basamakları">
+        <li class="is-filiz"><span class="medal" data-medal="filiz"><img src="images/3b/madalya-filiz.webp" alt="" loading="lazy" width="420" height="520"></span><div><b>2013</b><span>Ersağ ailesine katılım</span></div></li>
+        <li class="is-bronz"><span class="medal" data-medal="bronz"><img src="images/3b/madalya-bronz.webp" alt="" loading="lazy" width="420" height="520"></span><div><b>2014</b><span>Bronz Öncü</span></div></li>
+        <li class="is-gumus"><span class="medal" data-medal="gumus"><img src="images/3b/madalya-gumus.webp" alt="" loading="lazy" width="420" height="520"></span><div><b>2016</b><span>Gümüş Öncü</span></div></li>
+        <li class="is-buro"><span class="medal" data-medal="buro"><img src="images/3b/madalya-buro.webp" alt="" loading="lazy" width="420" height="520"></span><div><b>2018</b><span>İzmir Çiğli Büro Müdürü</span></div></li>
+        <li class="is-altin"><span class="medal" data-medal="altin"><img src="images/3b/madalya-altin.webp" alt="" loading="lazy" width="420" height="520"></span><div><b>Bugün</b><span>Altın Öncü</span></div></li>
       </ol>
     </section>
 
@@ -244,13 +246,34 @@
     </section>
   </main>
 
+  <!-- "Aileye katıl" düğmesi önce bunu açar; metin Ersağ kayıt sayfasının Aralık 2026 haline göre yazıldı -->
+  <dialog class="invite" aria-labelledby="invite-h">
+    <div class="invite-card">
+      <span class="pop" aria-hidden="true"><img src="images/3b/lilyum.webp" alt=""></span>
+      <button type="button" class="invite-x" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <h2 id="invite-h">Ersağ ailesine katılın</h2>
+      <p>Kayıt, Ersağ'ın resmi sitesinde yapılır. Sayfa biraz resmi görünür.</p>
+      <ol>
+        <li><b>Üyelik sözleşmesi</b> Okuyup onaylarsınız.</li>
+        <li><b>Sponsorunuz Esra Akıncı</b> Numaram (611566) hazır gelir, değiştirmeniz gerekmez.</li>
+      </ol>
+      <p class="invite-note">18 yaşından büyük olmanız gerekir. Üyeliğinizi istediğiniz zaman iptal ettirebilirsiniz.</p>
+      <div class="invite-act">
+        <a class="btn invite-go" href="https://www.ersag.com.tr/account.asp?mod=myaccount&amp;sub=edit&amp;action=register&amp;p=1&amp;red=&amp;sponsor=611566" target="_blank" rel="noopener">Ersağ'da üye ol</a>
+        <a class="link" href="https://wa.me/905057858574?text=Merhaba%2C%20Ersa%C4%9F%20%C3%BCyeli%C4%9Fi%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">Önce bana sorun</a>
+      </div>
+    </div>
+  </dialog>
+
   <footer>
     <p>Esra Akıncı, Ersağ'ın bağımsız iş ortağıdır. Bu site kişisel tanıtım amaçlıdır; Ersağ'ın resmi kurumsal sitesi değildir.</p>
     <p>© <span id="year">2026</span> Esra Akıncı</p>
   </footer>
 
-  <script src="main.js?v=5" defer></script>
-  <script type="module" src="scene.js?v=5" onerror="document.documentElement.classList.add('no3d')"></script>
-  <script type="module" src="catalog.js?v=5"></script>
+  <script src="main.js?v=6" defer></script>
+  <script type="module" src="scene.js?v=6" onerror="document.documentElement.classList.add('no3d')"></script>
+  <script type="module" src="perfume.js?v=6"></script>
+  <script type="module" src="medals.js?v=6"></script>
+  <script type="module" src="catalog.js?v=6"></script>
 </body>
 </html>

@@ -8,6 +8,8 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 | `styles.css` | Görünüm. Renkler: ekip fularının yeşili (`#366b65`), lacivert (`#13235b`), beyaz |
 | `scene.js` | Kaydırmaya bağlı 3B sahne (three.js 0.170, jsDelivr CDN) |
 | `catalog.js` | Sayfaları elle çevrilen 3B katalog |
+| `perfume.js` | "Aileye katıl" düğmesindeki ve penceresindeki 3B Lilyum parfümü (yedek görsel: `images/3b/lilyum.webp`) |
+| `medals.js` | Kariyer çizelgesindeki 3B madalyalar (`data-medal`: filiz, bronz, gumus, buro, altin) |
 | `main.js` | Menü, fotoğraf şeridi, WhatsApp formu |
 | `images/3b/` | 3B modellerden alınmış sabit görseller (yedek görünüm) |
 | `tools/prep_logo.py` | Ersağ logosunu vektöre (SVG) çevirir, Çiğli logosunu hazırlar |
@@ -26,6 +28,7 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 - CSS/JS değiştirince `index.html`'deki `?v=` sayısını artırın, yoksa ziyaretçiler eski sürümü görebilir.
 
 ## Notlar
+- "Aileye katıl" düğmesi `.invite` penceresini açar; kayıt bağlantısı `index.html`'de iki yerdedir. Penceredeki adımlar Ersağ kayıt sayfasının Aralık 2026 haline göre yazıldı, sayfa değişirse güncelleyin.
 - Telefon numarası `index.html`'deki `wa.me` ve `tel:` bağlantılarındadır; form numarayı oradan okur.
 - Glukozamin ürününün miktarları fotoğrafta okunamadığı için yazılmadı.
 - Instagram adresi bilinmediği için bağlantı yok.
