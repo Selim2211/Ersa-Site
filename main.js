@@ -30,7 +30,7 @@
   });
 
   /* Menüde bulunulan bölümü işaretle */
-  var links = [].slice.call(menu.querySelectorAll('a')), marks = links.map(function (a) { return $(a.getAttribute('href')); });
+  var links = [].slice.call(menu.querySelectorAll('a[href^="#"]')), marks = links.map(function (a) { return $(a.getAttribute('href')); });
   function mark() {
     var at = -1;
     marks.forEach(function (el, i) { if (el.getBoundingClientRect().top < innerHeight * .45) at = i; });
@@ -46,7 +46,7 @@
      Hareket azaltma açıksa sıradan yana kaydırmalı liste olarak kalır. */
   (function () {
     var strip = $('.strip'), row = $('.strip-row');
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (!strip || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var set = [].slice.call(row.children);
     for (var n = 0; n < 2; n++) set.forEach(function (im) {
       var c = im.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); row.appendChild(c);
@@ -95,7 +95,7 @@
 
   /* Numara tek yerden: sayfadaki wa.me bağlantısından okunur. */
   var form = $('#contactForm');
-  form.addEventListener('submit', function (e) {
+  if (form) form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('#fName'), phone = $('#fPhone'), msg = $('#fMsg').value.trim(), status = $('.form-status');
     var bad = !name.value.trim() ? name : !phone.value.trim() ? phone : null;

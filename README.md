@@ -9,6 +9,7 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 | `scene.js` | Kaydırmaya bağlı 3B sahne (three.js 0.170, jsDelivr CDN) |
 | `catalog.js` | Sayfaları elle çevrilen 3B katalog |
 | `perfume.js` | "Aileye katıl" düğmesindeki ve penceresindeki 3B Lilyum parfümü (yedek görsel: `images/3b/lilyum.webp`) |
+| `urunler.html`, `urunler.css`, `urunler.js` | Ürünlerimiz sayfası: kendi kendine oynayan 10 ürün |
 | `medals.js` | Kariyer çizelgesindeki 3B madalyalar (`data-medal`: filiz, bronz, gumus, buro, altin) |
 | `main.js` | Menü, fotoğraf şeridi, WhatsApp formu |
 | `images/3b/` | 3B modellerden alınmış sabit görseller (yedek görünüm) |
@@ -33,3 +34,11 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 - Glukozamin ürününün miktarları fotoğrafta okunamadığı için yazılmadı.
 - Instagram adresi bilinmediği için bağlantı yok.
 - "İlaç değildir" uyarısını ve alt bilgideki bağımsız iş ortağı metnini silmeyin.
+
+## Ürünlerimiz sayfası
+
+- Animasyonlar Blender 5.3 ile önceden render edilir (`tools/urun3b`): ürün başına 142 kare, 30 kare/sn sessiz video. `images/urun/<ad>-l.mp4` bilgisayar, `-s.mp4` telefon içindir, `<ad>.webp` video açılmazsa ya da hareket kapalıysa görünen sabit karedir. Videonun zemini bölümün rengiyle aynıdır; `urunler.css`'te bölüm rengi değişirse `video.py` yeniden çalıştırılmalıdır.
+- Gövdeler ve etiketler Ersağ'ın resmi sitesindeki ürün fotoğraflarından çıkarılır: önce `prep.py`, sonra `blender -b -P sahne.py -- <ad> all 1000 56 <klasör>`, en son `video.py`. `prep.py` fotoğrafları `../er/i_<kod>.png` olarak bekler.
+- Sıralama 25 Aralık 2026'da Trendyol'daki satış sırası ve aynı ürünün ilanlarındaki toplam yorum sayısıyla yapıldı. Ersağ'ın resmi satış listesi değildir.
+- Videolar değişirse `urunler.js` içindeki `?v=` sayısını artırın.
+- Metinlerde hastalık, tedavi ya da iyileştirme iddiası kullanmayın; takviye edici gıdadaki uyarı yazısını kaldırmayın.
