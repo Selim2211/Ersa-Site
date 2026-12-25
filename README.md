@@ -9,8 +9,8 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 | `scene.js` | Kaydırmaya bağlı 3B sahne (three.js 0.170, jsDelivr CDN) |
 | `catalog.js` | Sayfaları elle çevrilen 3B katalog |
 | `perfume.js` | "Aileye katıl" düğmesindeki ve penceresindeki 3B Lilyum parfümü (yedek görsel: `images/3b/lilyum.webp`) |
-| `sahne.js`, `images/sahne/` | Ana sayfadaki masaj kremi ve parfüm sahneleri |
-| `urunler.html`, `urunler.css`, `urunler.js` | Ürünlerimiz sayfası: kendi kendine oynayan 10 ürün |
+| `sahne.js`, `images/sahne/` | Ürünlerimiz sayfasındaki gerçekçi ürün sahneleri |
+| `urunler.html`, `urunler.css`, `urunler.js`, `pencere.js` | Ürünlerimiz sayfası: dört kategori, ürüne dokununca açılan 3B animasyonlu pencereler |
 | `medals.js` | Kariyer çizelgesindeki 3B madalyalar (`data-medal`: filiz, bronz, gumus, buro, altin) |
 | `main.js` | Menü, fotoğraf şeridi, WhatsApp formu |
 | `images/3b/` | 3B modellerden alınmış sabit görseller (yedek görünüm) |
@@ -49,3 +49,7 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 - Sahneler Higgsfield ile (Seedream 5.5) Ersağ'ın resmî ürün fotoğrafları referans verilerek üretildi. Etiketler resmî fotoğrafla tek tek karşılaştırıldı; yeni görsel eklerken de karşılaştırın.
 - `krem` ve `lilyum` videoları aynı fotoğraflardan Magi 2 ile üretildi, sonra kesintisiz dönecek biçimde yeniden zamanlandı. `-l.mp4` bilgisayar, `-s.mp4` telefon içindir; sessizdir.
 - Dosya, klasör ve sınıf adlarında `reklam`, `banner`, `ad` gibi sözcükler kullanmayın: reklam engelleyiciler bu adları görünce görseli gizliyor.
+- `urunler.html` elle değiştirilmez: ürün, metin ve kategoriler `tools/urun3b/sayfa.py` içindedir. Site klasöründe `py tools/urun3b/sayfa.py` çalıştırınca sayfa yeniden yazılır (menü ve alt bilgi `index.html`den alınır).
+- Her ürünün kendi bağlantısı vardır: `urunler.html#cleanball` doğrudan o ürünün penceresini açar.
+- Yeni ürün sahnesi kredi harcamadan eklenir: `tools/sahne/` içindeki boş sahnelere (`s0`-`s11.webp`) ürünün Ersağ sitesindeki saydam zeminli fotoğrafı `yerles.py` ile yerleştirilir (gölge, ışık ve renk uyumu dahil). Fotoğraf `tools/sahne/i<ürün no>.png` adıyla konur, `U` listesine bir satır eklenir, klasörün içinde `py yerles.py <ad>` çalıştırılır.
+- `canli.js` ürün sahnelerine temaya uygun hafif hareket çizer (yaprak, köpük, buhar, kelebek, arı, damla...). Hangi üründe ne olacağı dosyanın başındaki `SAHNE` listesindedir. Ürün kalıpları `images/sahne/maske.webp` içinde, ürün adına göre alfabetik ve 8 sütun hâlinde durur; yeni ürün eklenince `tools/sahne/maske.py` ile yeniden üretilir.
