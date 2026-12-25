@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;800;900&family=Sofia+Sans:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=12">
   <script type="importmap">
   { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
   </script>
@@ -30,7 +30,7 @@
   <header class="bar">
     <a href="#top" class="brand">
       <img class="brand-ersag" src="images/logo-ersag.svg" alt="Ersağ" width="1648" height="1064">
-      <span class="brand-name">Esra Akıncı<small>Çiğli Üst Büro</small></span>
+      <span class="brand-name">Esra Akıncı<small>İzmir Çiğli Üst <br>Büro Müdürü</small></span>
       <img class="brand-cigli" src="images/logo-cigli.webp" alt="İzmir Çiğli Büro" width="743" height="733">
     </a>
     <a class="join" href="https://www.ersag.com.tr/account.asp?mod=myaccount&amp;sub=edit&amp;action=register&amp;p=1&amp;red=&amp;sponsor=611566" target="_blank" rel="noopener" aria-haspopup="dialog"><span class="pop" aria-hidden="true"><img src="images/3b/lilyum.webp" alt=""></span><span class="join-long">Aileye katıl</span><span class="join-short">Katıl</span></a>
@@ -124,6 +124,43 @@
     </div>
 
     <p class="legal">Gıda takviyeleri ilaç değildir; hastalıkların önlenmesi veya tedavi edilmesi amacıyla kullanılmaz. Tavsiye edilen günlük porsiyonu aşmayınız.</p>
+
+    <!-- Ürün sahneleri: images/sahne (Higgsfield ile üretildi, README'ye bakın); videoları sahne.js oynatır -->
+    <section class="mola" id="masaj-kremi">
+      <div class="mola-ana" data-sahne="krem" style="background:#2f4a3c"><img src="images/sahne/krem.webp" srcset="images/sahne/krem-s.webp 720w, images/sahne/krem.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" alt="Cleanball Masaj Kremi, sabah ışığında taşın üstünde; yanında krem, nane ve papatya" width="1200" height="1604" fetchpriority="low"></div>
+      <div class="mola-yazi">
+        <h2>Günün yorgunluğuna ferah bir mola</h2>
+        <p>Cleanball Masaj Kremi, mentolün serinliğini papatya özüyle buluşturur. İstediğiniz bölgeye sürün, hafifçe masaj yapın.</p>
+        <div class="mola-alt">
+          <img src="images/sahne/masaj.webp" srcset="images/sahne/masaj-s.webp 720w, images/sahne/masaj.webp 1200w" sizes="(max-width: 900px) 45vw, 22vw" alt="Ahşap masada oturan bir kadın koluna krem sürüyor, önünde Cleanball Masaj Kremi duruyor" width="1200" height="1604" fetchpriority="low">
+          <div>
+            <p><b>200 ml</b> evde, <b>100 ml</b> çantada.</p>
+            <a class="link" href="urunler.html#cleanball">Yakından bak</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="koku" id="parfum">
+      <div class="koku-bas">
+        <h2>Sizi anlatan kokuyu bulun</h2>
+        <p>Ersağ parfümleri 100 ml cam şişede. Hangisi size yakışır, birlikte seçelim. <a href="https://wa.me/905057858574?text=Merhaba%20Esra%20Han%C4%B1m%2C%20Ersa%C4%9F%20parf%C3%BCmleri%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan yazın</a></p>
+      </div>
+      <ul class="koku-uc">
+        <li>
+          <div class="koku-foto" data-sahne="lilyum" style="background:#a9bdb6"><img src="images/sahne/lilyum.webp" srcset="images/sahne/lilyum-s.webp 720w, images/sahne/lilyum.webp 1200w" sizes="(max-width: 900px) 80vw, 34vw" alt="Turkuaz Lilyum parfüm şişesi, suyun kenarında beyaz zambakların arasında" width="1200" height="1604" fetchpriority="low"></div>
+          <div class="koku-isim"><h3>Lilyum</h3><p>Kadın parfümü</p></div>
+        </li>
+        <li>
+          <div class="koku-foto" style="background:#3a1526"><img src="images/sahne/krizantem.webp" srcset="images/sahne/krizantem-s.webp 720w, images/sahne/krizantem.webp 1200w" sizes="(max-width: 900px) 80vw, 34vw" alt="Pembe Krizantem parfüm şişesi, mürdüm ipek üstünde krizantem çiçeklerinin arasında" width="1200" height="1604" fetchpriority="low"></div>
+          <div class="koku-isim"><h3>Krizantem</h3><p>Kadın parfümü</p></div>
+        </li>
+        <li>
+          <div class="koku-foto" style="background:#27456f"><img src="images/sahne/okyanus.webp" srcset="images/sahne/okyanus-s.webp 720w, images/sahne/okyanus.webp 1200w" sizes="(max-width: 900px) 80vw, 34vw" alt="Mavi Okyanus parfüm şişesi, dalgaların vurduğu koyu bir kayanın üstünde" width="1200" height="1604" fetchpriority="low"></div>
+          <div class="koku-isim"><h3>Okyanus</h3><p>Erkek parfümü</p></div>
+        </li>
+      </ul>
+    </section>
 
     <section class="story" id="hakkimda">
       <div class="story-top">
@@ -271,6 +308,7 @@
   </footer>
 
   <script src="main.js?v=7" defer></script>
+  <script src="sahne.js?v=11" defer></script>
   <script type="module" src="scene.js?v=6" onerror="document.documentElement.classList.add('no3d')"></script>
   <script type="module" src="perfume.js?v=6"></script>
   <script type="module" src="medals.js?v=6"></script>

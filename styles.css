@@ -38,6 +38,7 @@ h3 { font-size: clamp(28px, 2.6vw, 42px); font-weight: 800; line-height: 1; }
 .brand-cigli { height: 52px; }
 .brand-name { padding: 0 16px; border-inline: 2px solid var(--mist); font: 900 32px/.85 var(--display); }
 .brand-name small { display: block; margin-top: 5px; font: 500 14px/1 var(--body); color: var(--ink-soft); }
+.brand-name br { display: none; }
 .menu { display: flex; align-items: center; gap: 2px; }
 .menu a { display: flex; align-items: center; height: 52px; padding: 0 17px; border-radius: 13px; font-size: 17px; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color .2s ease; }
 .menu a[aria-current] { background: var(--mist); }
@@ -72,7 +73,7 @@ h3 { font-size: clamp(28px, 2.6vw, 42px); font-weight: 800; line-height: 1; }
   .brand-ersag { height: 32px; }
   .brand-cigli { height: 37px; }
   .brand-name { padding: 0 7px; font-size: 24px; }
-  .brand-name small { font-size: 12px; margin-top: 4px; }
+  .brand-name small { font-size: 11px; line-height: 1.05; margin-top: 3px; } .brand-name br { display: inline; }
   .join { height: 46px; padding: 0 12px; font-size: 16px; }
   .join .pop, .join-long { display: none; }
   .join-short { display: inline; }
@@ -170,6 +171,47 @@ h3 { font-size: clamp(28px, 2.6vw, 42px); font-weight: 800; line-height: 1; }
 .no3d .stills img { height: 100%; width: auto; margin: 0 -1%; }
 
 .legal { padding: 22px var(--pad); background: var(--ink); color: #d3dcf2; font-size: 15px; text-align: center; }
+
+/* ---- Ürün sahneleri: masaj kremi ve parfümler (sahne.js) ---- */
+[data-sahne] { position: relative; }
+[data-sahne] video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+[data-sahne].oynuyor video { opacity: 1; }
+.sahne-dur { position: absolute; left: 16px; bottom: 16px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: var(--ink); color: #fff; font: 700 16px/1 var(--body); opacity: 0; pointer-events: none; }
+.sahne-dur:focus-visible { opacity: 1; pointer-events: auto; outline: 3px solid #fff; outline-offset: -6px; }
+.mola { display: grid; grid-template-columns: 1fr 1fr; background: var(--green); color: #fff; }
+.mola-ana { height: min(66.8vw, 100svh); min-height: 100%; overflow: hidden; }
+.mola-ana img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mola-ana img, .mola-ana video { object-position: 50% 45%; }
+.mola-yazi { display: flex; flex-direction: column; justify-content: center; padding: 108px var(--pad) clamp(48px, 6vw, 96px) clamp(32px, 5vw, 88px); }
+.koku h2 { font-size: clamp(48px, 6.4vw, 112px); }
+.mola h2 { font-size: clamp(48px, min(5.4vw, 10svh), 104px); }
+.mola-yazi > p { margin-top: 24px; max-width: 28em; font-size: 1.08em; }
+.mola-alt { display: grid; grid-template-columns: minmax(0, min(260px, 26svh)) 1fr; gap: clamp(20px, 2.4vw, 36px); align-items: end; margin-top: clamp(28px, 3.4vw, 52px); }
+.mola-alt img { display: block; width: 100%; height: auto; border-radius: 20px; }
+.mola-alt .link { margin-top: 8px; }
+.koku { padding: clamp(72px, 9vw, 140px) 0 clamp(44px, 5vw, 80px); background: var(--ink); color: #fff; }
+.koku-bas { display: grid; grid-template-columns: 6fr 5fr; gap: 24px 5vw; align-items: end; padding: 0 var(--pad); }
+.koku-bas p { max-width: 26em; font-size: 1.08em; }
+.koku-bas a { font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.koku-uc { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(36px, 4.6vw, 72px); list-style: none; }
+.koku-foto { aspect-ratio: 3 / 4; overflow: hidden; }
+.koku-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.koku-isim { padding: 22px clamp(18px, 2vw, 32px) 0; }
+.koku-uc li:first-child .koku-isim { padding-left: var(--pad); } .koku-uc li:last-child .koku-isim { padding-right: var(--pad); }
+.koku-isim p { margin-top: 6px; }
+.koku-isim h3 { font-size: clamp(40px, 4vw, 68px); }
+@media (max-width: 900px) {
+  .mola { grid-template-columns: minmax(0, 1fr); }
+  .mola-ana { height: auto; min-height: 0; aspect-ratio: 3 / 4; max-height: 86svh; width: 100%; }
+  .mola-yazi { padding: 40px var(--pad) 56px; }
+  .mola-alt { grid-template-columns: minmax(0, 44%) 1fr; }
+  .koku-bas { grid-template-columns: 1fr; }
+  .koku-uc { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: min(78vw, 420px); gap: 14px; padding: 0 var(--pad); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding: var(--pad); scrollbar-width: none; }
+  .koku-uc::-webkit-scrollbar { display: none; }
+  .koku-uc li { scroll-snap-align: start; }
+  .koku-foto { border-radius: 20px; }
+  .koku-isim, .koku-uc li:first-child .koku-isim, .koku-uc li:last-child .koku-isim { padding: 16px 2px 0; }
+}
 
 /* ---- Hikâye ---- */
 .story { padding: var(--gap) var(--pad); }

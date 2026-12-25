@@ -9,6 +9,7 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 | `scene.js` | Kaydırmaya bağlı 3B sahne (three.js 0.170, jsDelivr CDN) |
 | `catalog.js` | Sayfaları elle çevrilen 3B katalog |
 | `perfume.js` | "Aileye katıl" düğmesindeki ve penceresindeki 3B Lilyum parfümü (yedek görsel: `images/3b/lilyum.webp`) |
+| `sahne.js`, `images/sahne/` | Ana sayfadaki masaj kremi ve parfüm sahneleri |
 | `urunler.html`, `urunler.css`, `urunler.js` | Ürünlerimiz sayfası: kendi kendine oynayan 10 ürün |
 | `medals.js` | Kariyer çizelgesindeki 3B madalyalar (`data-medal`: filiz, bronz, gumus, buro, altin) |
 | `main.js` | Menü, fotoğraf şeridi, WhatsApp formu |
@@ -42,3 +43,9 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 - Sıralama 25 Aralık 2026'da Trendyol'daki satış sırası ve aynı ürünün ilanlarındaki toplam yorum sayısıyla yapıldı. Ersağ'ın resmi satış listesi değildir.
 - Videolar değişirse `urunler.js` ve `urunler.html` içindeki `?v=` sayısını artırın.
 - Metinlerde hastalık, tedavi ya da iyileştirme iddiası kullanmayın; takviye edici gıdadaki uyarı yazısını kaldırmayın.
+
+## Ürün sahneleri (`images/sahne`)
+
+- Sahneler Higgsfield ile (Seedream 5.5) Ersağ'ın resmî ürün fotoğrafları referans verilerek üretildi. Etiketler resmî fotoğrafla tek tek karşılaştırıldı; yeni görsel eklerken de karşılaştırın.
+- `krem` ve `lilyum` videoları aynı fotoğraflardan Magi 2 ile üretildi, sonra kesintisiz dönecek biçimde yeniden zamanlandı. `-l.mp4` bilgisayar, `-s.mp4` telefon içindir; sessizdir.
+- Dosya, klasör ve sınıf adlarında `reklam`, `banner`, `ad` gibi sözcükler kullanmayın: reklam engelleyiciler bu adları görünce görseli gizliyor.
