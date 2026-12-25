@@ -15,7 +15,7 @@ const items = [...document.querySelectorAll('[data-seq]')].map(el => {
 });
 const of = el => items.find(o => o.el === el);
 
-function load(o) { if (!o.video.src) o.video.src = `images/urun/${o.el.dataset.seq}-${small ? 's' : 'l'}.mp4?v=8`; }
+function load(o) { if (!o.video.src) o.video.src = `images/urun/${o.el.dataset.seq}-${small ? 's' : 'l'}.mp4?v=10`; }
 function unload(o) { if (!o.video.src) return; o.video.pause(); o.el.classList.remove('live'); o.video.removeAttribute('src'); o.video.load(); }
 function play(o) { o.video.play().catch(e => { if (e.name === 'AbortError') return; o.blocked = true; o.label(); console.warn('Animasyon başlamadı, sabit görsel gösteriliyor:', o.el.dataset.seq, e.name); }); }
 

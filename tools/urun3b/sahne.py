@@ -28,12 +28,15 @@ def ob(n,v,f,mats,smooth=True,uv=None,mi=None):
 def empty(p=None):
     o=bpy.data.objects.new('e',None); C.objects.link(o); o.parent=p; return o
 W,HH,ROW=D['w'],D['h'],D['rows']; Z=lambda y:(HH-y)/U
-def body(y0,y1,power,depth,m,close=(True,True),seg=128,shrink=1.,step=2):
+def body(y0,y1,power,depth,m,close=(True,True),seg=224,shrink=1.,step=1):
     """y0..y1 satirlari: dis hat fotograftan, kesit superelips. depth(y)=derinlik/genislik"""
     ys=list(range(y0,y1,step)); ys=ys if ys[-1]==y1-1 else ys+[y1-1]
-    raw=np.array([ROW[y] for y in range(y0,y1)],float); k=np.ones(5)/5; sm=raw.copy()
-    if len(raw)>12:
-        for c in(0,1): sm[2:-2,c]=np.convolve(raw[:,c],k,'valid')
+    raw=np.array([ROW[y] for y in range(y0,y1)],float); sm=raw.copy()                 # piksel basamagi yuzeyde dalga yapmasin: duz yerde genis, kosede dar yumusatma
+    if len(raw)>40:
+        def gs(c,s_): k=np.exp(-.5*(np.arange(-3*s_,3*s_+1)/s_)**2); k/=k.sum(); p_=np.pad(c,3*s_,'reflect',reflect_type='odd'); return np.convolve(p_,k,'valid')
+        for c in(0,1):
+            g1,g2,g3=(gs(raw[:,c],s_) for s_ in(2,6,14)); w2=np.clip(1.6-np.abs(gs(raw[:,c]-g2,3)) *2.2-np.abs(g2-g1)*1.1,0,1); w3=np.clip(1.5-np.abs(g3-g2)*2.2,0,1)
+            e_=np.minimum(np.arange(len(raw)),np.arange(len(raw))[::-1]); w2=gs(np.clip(w2,0,1),4)*np.clip((e_-10)/12,0,1); w3=gs(w3,8)*np.clip((e_-26)/20,0,1); m_=g1*(1-w2)+g2*w2; sm[:,c]=m_*(1-w3)+g3*w3
     v=[];uv=[];f=[];mi=[]
     for y in ys:
         l,r=sm[y-y0]; cx=(l+r)/2; hw=(r-l)/2*shrink; p=power(y) if callable(power) else power; d=hw*depth(y)
@@ -85,10 +88,10 @@ Glass=mat('su','#ffffff',.0,trans=1,ior=1.33); Leaf=mat('yaprak','#4f9a2f',.45,s
 OV=lambda d:(lambda y:d)
 floor=None; sun=None; extra={}
 def lights(col='#ffffff',k=1.):
-    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; g=w.node_tree.nodes['Background'] if 'Background' in w.node_tree.nodes else w.node_tree.nodes.new('ShaderNodeBackground'); g.inputs[0].default_value=(.86,.92,1,1); g.inputs[1].default_value=.42
+    w=bpy.data.worlds.new('w'); S.world=w; w.use_nodes=True; g=w.node_tree.nodes['Background'] if 'Background' in w.node_tree.nodes else w.node_tree.nodes.new('ShaderNodeBackground'); g.inputs[0].default_value=(.90,.94,1,1); g.inputs[1].default_value=.27
     def area(loc,size,e,c='#ffffff',sy=None):
         l=bpy.data.lights.new('a','AREA'); l.energy=e*k; l.color=lin(c)[:3]; l.shape='RECTANGLE'; l.size=size; l.size_y=sy or size; o=bpy.data.objects.new('a',l); C.objects.link(o); o.location=loc; o.rotation_euler=(Vector((0,0,3.2))-Vector(loc)).to_track_quat('-Z','Y').to_euler(); return o
-    return [area((-6,-6,7.5),3.2,620),area((6.5,-3.5,4),1.4,330,sy=6),area((2.5,6,7),4,520,col),area((0,-9,2),6,120)]
+    return [area((-5.5,-6.5,7.5),3.6,690),area((-6.8,-2.2,3.4),.7,170,sy=7),area((6.5,-3.0,3.8),1.0,330,sy=7),area((2.5,6,7),4,560,col),area((0,-10,2.5),6,150)]
 pose=None
 # ---- on urun -------------------------------------------------------------
 if K in('cleanball','gunes','macun'):
@@ -219,12 +222,18 @@ if K=='kantaron':
         for i,q in enumerate(fs): a=(-.45 if i%2 else pi+.45)+((i*.9)%1)*(1 if i%2 else -1)*1.1+.5*math.sin(t*3+i); z=.45+i*.62; k=ss(t,.02+i*.065,.26+i*.065); q[0].location=(math.cos(a)*(1.75-.05*i),(math.sin(a)*1.35+.1 if math.sin(a)>-.3 or t<.55 else math.sin(a)*1.35+.1+ss(t,.55,.8)*0),z); q[0].rotation_euler=(1.25-.3*math.sin(a),.0,a+pi/2+pi); q[0].scale=[max(k,.001)]*3; bloom(q,ss(t,.1+i*.065,.42+i*.065))
         for i,(e,q,_) in enumerate(lf): a=(-.2 if i%2 else pi+.2)+((i*.7)%1)*(1 if i%2 else -1)*1.2+.4*math.sin(t*3+i); z=.2+i*.56; e.location=(math.cos(a)*1.55,math.sin(a)*1.3+.1,z); q.rotation_euler=(.6,.3*math.sin(i),a-pi/2+.5); e.scale=[max(ss(t,.02+i*.06,.22+i*.06),.001)]*3
 if K=='sprey':
-    lights('#c9fbff'); add(body(135,HH,2,OV(1),MM)); al=np.load(H+'/tex/sprey_a.npy')[:136]; al=np.pad(al,2); mk=al>.45; d=np.where(mk,99.,0.)
-    for _ in range(26):
+    lights('#c9fbff'); add(body(135,HH,2,OV(1),MM)); al=np.load(H+'/tex/sprey_a.npy')[:136]; al=np.pad(al,2); QF=3   # tetik: alfa 3x buyutulup yumusatilir, kenar basamagi kalmaz
+    def rs(a_,n_,ax): x_=(np.arange(a_.shape[ax]*n_)+.5)/n_-.5; i0=np.clip(np.floor(x_).astype(int),0,a_.shape[ax]-1); i1=np.minimum(i0+1,a_.shape[ax]-1); w_=np.clip(x_-i0,0,1); w_=w_[:,None] if ax==0 else w_[None]; return np.take(a_,i0,ax)*(1-w_)+np.take(a_,i1,ax)*w_
+    al=rs(rs(al,QF,0),QF,1); kk=np.exp(-.5*(np.arange(-6,7)/2.2)**2); kk/=kk.sum()
+    for ax_ in(0,1): al=np.apply_along_axis(lambda c_:np.convolve(c_,kk,'same'),ax_,al)
+    mk=al>.5; d=np.where(mk,999.,0.)
+    for _ in range(78):
         q=d.copy()
         for dy,dx,c in((1,0,1),(-1,0,1),(0,1,1),(0,-1,1),(1,1,1.414),(1,-1,1.414),(-1,1,1.414),(-1,-1,1.414)): q=np.minimum(q,np.roll(np.roll(d,dy,0),dx,1)+c)
         d=np.where(mk,q,0)
+    d=d/QF
     hp=mat('tetik',rough=.12,coat=.6,img='sprey.png'); wb=W; lever=lambda x,y:x<100 and y>44 and (y-44)>(x-60)*-.2
+    cx_=lambda X_,Y_:X_/W
     def inflate(sel,p):
         idx={};v=[];uv=[];f=[]
         hh,ww=d.shape
@@ -234,13 +243,13 @@ if K=='sprey':
                 n_=[d[yy,xx] for yy in(y-1,y) for xx in(x-1,x) if 0<=yy<hh and 0<=xx<ww]; e_=min(n_); th=math.sqrt(max(e_,0))*2.7 if e_>0 else 0; th=min(th,15)
                 if e_<=0: k_=(y,x,0)
                 if k_ in idx: idx[(y,x,s)]=idx[k_]; return idx[k_]
-                idx[k_]=len(v); idx[(y,x,s)]=len(v); v.append(((x-2-W/2)/U,-s*th/U if e_>0 else 0,(HH-(y-2))/U)); uv.append((((x-2)/W),1-(y-2)/HH))
+                idx[k_]=len(v); idx[(y,x,s)]=len(v); X_,Y_=x/QF-2,y/QF-2; v.append(((X_-W/2)/U,-s*th/U if e_>0 else 0,(HH-Y_)/U)); uv.append((cx_(X_,Y_),1-Y_/HH))
             return idx[k_]
         for y in range(hh):
             for x in range(ww):
-                if mk[y,x] and sel(x-2,y-2): f.append((vt(y,x,1),vt(y+1,x,1),vt(y+1,x+1,1),vt(y,x+1,1))); f.append((vt(y,x,-1),vt(y,x+1,-1),vt(y+1,x+1,-1),vt(y+1,x,-1)))
-        o=ob('tet',v,f,hp,uv=uv); s_=o.modifiers.new('s','SMOOTH'); s_.factor=.5; s_.iterations=5; o.parent=p; return o
-    inflate(lambda x,y:not lever(x,y),PR); pv=empty(PR); px,pz=(98-W/2)/U,Z(46); pv.location=(px,0,pz); lo=inflate(lever,pv); lo.location=(-px,0,-pz); 
+                if mk[y,x] and sel(x/QF-2,y/QF-2): f.append((vt(y,x,1),vt(y+1,x,1),vt(y+1,x+1,1),vt(y,x+1,1))); f.append((vt(y,x,-1),vt(y,x+1,-1),vt(y+1,x+1,-1),vt(y+1,x,-1)))
+        o=ob('tet',v,f,hp,uv=uv); s_=o.modifiers.new('s','SMOOTH'); s_.factor=.5; s_.iterations=14; o.parent=p; return o
+    inflate(lambda x,y:not lever(x,y-(3 if x>72 else 0)),PR); pv=empty(PR); px,pz=(98-W/2)/U,Z(46); pv.location=(px,0,pz); lo=inflate(lever,pv); lo.location=(-px,0,-pz); 
     ax=-W/2/U; mm=mat('sis','#ffffff',.6,sss=.3,emit=.35); vm=mat('mor','#6f7fd0',.5,sss=.2); src=ball(.021,mm,sub=2); mist=[]
     for i in range(3200): o=dup(src); mist.append((o,R.random()**.6,(R.random()-.5),(R.random()-.5),.3+1.1*R.random()**3,R.random()))
     lil=[flower(6,.95,.3,vm,mat('lo','#f3e3a0',.6),.08,st=mat('ls','#e9d27a',.5)) for i in range(4)]
@@ -257,11 +266,11 @@ if K not in('genel','gunes','damla','banyo'):
     p=ob('zemin',[(-9,-9,-.005),(9,-9,-.005),(9,9,-.005),(-9,9,-.005)],[(0,1,2,3)],mat('zem','#ffffff',1),smooth=False); next(x for x in p.data.materials[0].node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value=0; p.is_shadow_catcher=True
 cd=bpy.data.cameras.new('c'); cam=bpy.data.objects.new('c',cd); C.objects.link(cam); S.camera=cam; cd.lens=85; top={'cleanball':9.3,'macun':9.4,'kalsiyum':7.9,'kantaron':7.4,'gunes':8.5,'genel':8.1,'damla':9.0,'banyo':8.1}.get(K,7.7); cz=top/2-(1.35 if K=='damla' else .85 if K in('genel','gunes','damla','banyo') else .45)
 cam.location=(0,-23.5*(top/8.0),cz+(4.6 if K=='damla' else 2.6)); cam.rotation_euler=(Vector((0,0,cz))-cam.location).to_track_quat('-Z','Y').to_euler(); cd.sensor_fit='VERTICAL'; cd.sensor_height=2*85*(top/2+.12)/(cam.location-Vector((0,0,cz))).length
-r=S.render; r.engine='CYCLES'; r.resolution_x=int(SZ*.86); r.resolution_y=SZ; r.film_transparent=True; c=S.cycles; c.film_transparent_glass=True; c.samples=SP; c.use_adaptive_sampling=True; c.adaptive_threshold=.03; c.use_denoising=True; c.max_bounces=10; c.transparent_max_bounces=10; c.caustics_refractive=False; c.caustics_reflective=False; c.sample_clamp_indirect=6; r.use_persistent_data=True
+r=S.render; r.engine='CYCLES'; r.resolution_x=int(SZ*.86); r.resolution_y=SZ; r.film_transparent=True; c=S.cycles; c.film_transparent_glass=True; c.samples=SP; c.use_adaptive_sampling=True; c.adaptive_threshold=.02; c.use_denoising=True; c.max_bounces=10; c.transparent_max_bounces=10; c.caustics_refractive=False; c.caustics_reflective=False; c.sample_clamp_indirect=6; r.use_persistent_data=True; c.denoiser='OPENIMAGEDENOISE'; c.denoising_input_passes='RGB_ALBEDO_NORMAL'; c.denoising_prefilter='ACCURATE'; c.denoising_use_gpu=True; c.pixel_filter_type='BLACKMAN_HARRIS'; c.filter_width=1.2
 try:
-    pf=bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type='OPTIX'; pf.get_devices(); [setattr(d_,'use',d_.type=='OPTIX') for d_ in pf.devices]; c.device='GPU'; c.denoiser='OPTIX'
+    pf=bpy.context.preferences.addons['cycles'].preferences; pf.compute_device_type='OPTIX'; pf.get_devices(); [setattr(d_,'use',d_.type=='OPTIX') for d_ in pf.devices]; c.device='GPU'
 except Exception as ex: print('GPU yok',ex)
-S.view_settings.view_transform='Standard'; S.view_settings.exposure=-.26 if K!='gunes' else -.6; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'
+S.view_settings.view_transform='Standard'; S.view_settings.exposure=-.34 if K!='gunes' else -.62; r.image_settings.file_format='PNG'; r.image_settings.color_mode='RGBA'
 fr=range(N) if FR=='all' else [int(x) for x in FR.split(',')]
 for i in fr:
     t0=time.time(); p_=f'{OUT}/{K}-{i:03d}.png'

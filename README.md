@@ -38,7 +38,7 @@ Derleme adımı olmayan statik site. Yerelde: `py -m http.server 4321` (dosyaya 
 ## Ürünlerimiz sayfası
 
 - Animasyonlar Blender 5.3 ile önceden render edilir (`tools/urun3b`): ürün başına 142 kare, 30 kare/sn sessiz video. `images/urun/<ad>-l.mp4` bilgisayar, `-s.mp4` telefon içindir, `<ad>.webp` video açılmazsa ya da hareket kapalıysa görünen sabit karedir. Videonun zemini bölümün rengiyle aynıdır; `urunler.css`'te bölüm rengi değişirse `video.py` yeniden çalıştırılmalıdır.
-- Gövdeler ve etiketler Ersağ'ın resmi sitesindeki ürün fotoğraflarından çıkarılır: önce `prep.py`, sonra `blender -b -P sahne.py -- <ad> all 1000 56 <klasör>`, en son `video.py`. `prep.py` fotoğrafları `../er/i_<kod>.png` olarak bekler.
+- Gövdeler ve etiketler Ersağ'ın resmi sitesindeki ürün fotoğraflarından çıkarılır: önce `prep.py` (etiketi 4 kat büyütüp netleştirir, amblemi vektör logodan yeniden basar), sonra `blender -b -P sahne.py -- <ad> all 1400 48 <klasör>`, en son `video.py`. Üstteki sıranın küçük görsellerini `mini.py` üretir. `prep.py` fotoğrafları `../er/i_<kod>.png`, amblemi `amb.png` (siyah logo, beyaz zemin, 1651 px) olarak bekler.
 - Sıralama 25 Aralık 2026'da Trendyol'daki satış sırası ve aynı ürünün ilanlarındaki toplam yorum sayısıyla yapıldı. Ersağ'ın resmi satış listesi değildir.
-- Videolar değişirse `urunler.js` içindeki `?v=` sayısını artırın.
+- Videolar değişirse `urunler.js` ve `urunler.html` içindeki `?v=` sayısını artırın.
 - Metinlerde hastalık, tedavi ya da iyileştirme iddiası kullanmayın; takviye edici gıdadaki uyarı yazısını kaldırmayın.
