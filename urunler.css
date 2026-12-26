@@ -25,16 +25,8 @@ section[id] { scroll-margin-top: 0; }
 .alt-bas + .raf { margin-top: clamp(16px, 1.6vw, 26px); }
 .foto { position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: rgb(19 35 91 / .18); }
 .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.foto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; }
+.foto video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
 .foto.oynuyor video { opacity: 1; }
-/* Canlı sahne (canli.js): fotoğraf ve üstündeki çizim birlikte, çok yavaş yaklaşıp uzaklaşır */
-[data-canli] { overflow: hidden; isolation: isolate; }
-[data-canli] canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-/* yalnızca ekrandaki kartlarda: ötekiler bellekte katman tutmasın */
-[data-canli].canli > img, [data-canli].canli > canvas { transform-origin: 50% 78%; animation: nefes 9s ease-in-out infinite alternate; }
-@keyframes nefes { to { transform: scale(1.055); } }
-.one .foto canvas { object-position: 50% 45%; }
-.urun-shot.sahneli[data-canli] { border-radius: 18px; }
 .kart { display: block; height: 100%; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .kart-isim { padding: 20px clamp(16px, 1.6vw, 28px) 0; }
 .raf[style*="4"] li:nth-child(4n+1) .kart-isim, .raf[style*="3"] li:nth-child(3n+1) .kart-isim { padding-left: var(--pad); }
@@ -68,7 +60,8 @@ section[id] { scroll-margin-top: 0; }
 .urun-shot img, .urun-shot video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .35s ease; }
 /* Videonun zemini pencerenin rengidir; kenar silikleşmesi olası ton farkını gizler */
 .urun-shot video { opacity: 0; pointer-events: none; -webkit-mask: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000), linear-gradient(#0000, #000 3%, #000 97%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 4%, #000 96%, #0000) intersect, linear-gradient(#0000, #000 3%, #000 97%, #0000); }
-.urun-shot.sahneli { aspect-ratio: 3 / 4; max-width: calc(min(76svh, 680px) * .75); } .urun-shot.sahneli img { object-fit: cover; border-radius: 18px; }
+.urun-shot.sahneli { aspect-ratio: 3 / 4; max-width: calc(min(76svh, 680px) * .75); } .urun-shot.sahneli { overflow: hidden; border-radius: 18px; } .urun-shot.sahneli img { object-fit: cover; }
+.urun-shot.sahneli video { object-fit: cover; -webkit-mask: none; mask: none; transition: opacity .45s ease; } .urun-shot.sahneli.oynuyor video { opacity: 1; }
 .urun.live .urun-shot video { opacity: 1; }
 .urun.live .urun-shot img { opacity: 0; }
 .kapat { position: sticky; z-index: 2; top: 14px; float: right; width: 48px; height: 48px; margin: 14px 14px -62px 0; display: grid; place-items: center; border: 0; border-radius: 13px; background: var(--fg); color: var(--bg); cursor: pointer; }
@@ -123,5 +116,5 @@ section[id] { scroll-margin-top: 0; }
   .urun h2 { padding-right: 0; font-size: min(12vw, 62px); } #kalsiyum h2 { font-size: min(9.4vw, 48px); }
   .boy { margin-top: 5px; } .facts b { font-size: 26px; } .facts span { font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .urun[open], [data-canli] > * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .urun[open] { animation: none !important; } }
 @media (max-width: 620px) { .raf { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
